@@ -1,7 +1,7 @@
 # AWS (Amazon Web Services) — Competitive Profile
 
 **Date**: 2026-10-03
-**Last updated**: 2026-10-03
+**Last updated**: 2026-11-09
 **Classification**: Internal analysis — not for public repo
 
 See [deep-dive](aws-deep-dive.md) for service architecture, deprecation history, Strands Agents technical details, and six-capability reference architecture.
@@ -35,6 +35,7 @@ AWS is Amazon's $105B+ cloud platform division, positioning itself as the **hori
 | **IoT TwinMaker** | Digital twin service — 3D visualization, data connectors for industrial telemetry (SiteWise, Timestream) |
 | **IoT SiteWise** | Industrial telemetry ingestion — OPC-UA, MQTT, asset modeling, edge gateway |
 | **EC2 GPU Instances** | p5.48xlarge (H100 × 8, $54.92/hr on-demand), p6-b300.48xlarge (B300 × 8, $148.54/hr), G6e (L40S for rendering) |
+| **Physical AI Toolchain** | Open-source end-to-end robotics workflow (Oct 2026). Synthetic data gen → training → simulation → edge deployment → continuous improvement. Integrates SageMaker + Isaac Sim/Lab + GR00T + Cosmos + Greengrass. GitHub: aws-samples |
 | **ParallelCluster / Batch** | HPC workload orchestration — Slurm-based or serverless batch for simulation sweeps |
 
 ---

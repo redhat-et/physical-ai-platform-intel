@@ -1,7 +1,7 @@
 # PTC — Deep Dive Research
 
 **Date**: 2026-09-22
-**Last updated**: 2026-09-22
+**Last updated**: 2026-11-09
 **Classification**: Internal analysis — not for public repo
 
 Supporting research for the [PTC competitive profile](ptc.md). This document covers material that informs the profile's assessments but is too detailed for the exec-level read: acquisition history, product architectures, NVIDIA integration details, and competitive analysis.
@@ -28,6 +28,7 @@ Supporting research for the [PTC competitive profile](ptc.md). This document cov
 | 2025-07 | Joined Alliance for OpenUSD (AOUSD) |
 | 2026-03 | Divested ThingWorx + Kepware to TPG for $523M |
 | 2026 | Gartner 2026 PLM Magic Quadrant Leader (#1 execution for Windchill) |
+| 2026-10 | Schneider Electric announces $22.6B acquisition of PTC ($205/share, 42% premium). Creates combined Software & AI entity with AVEVA + Cognite + PTC. Closing expected Q3 2027 |
 
 ### Acquisitions — What Each Brought
 

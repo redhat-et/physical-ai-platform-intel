@@ -1,7 +1,7 @@
 # PTC — Competitive Profile
 
 **Date**: 2026-09-22
-**Last updated**: 2026-09-22
+**Last updated**: 2026-11-09
 **Classification**: Internal analysis — not for public repo
 
 See [deep-dive](ptc-deep-dive.md) for acquisition timeline, product architecture, and competitive analysis.
@@ -10,11 +10,11 @@ See [deep-dive](ptc-deep-dive.md) for acquisition timeline, product architecture
 
 ## At a Glance
 
-PTC is a Boston-based industrial software company (~$2.45B ARR, ~7,000 employees) providing the product lifecycle backbone for discrete manufacturing: CAD (Creo), PLM (Windchill), ALM (Codebeamer), field service (ServiceMax), and AR (Vuforia). Refocused strategy in 2026 after divesting ThingWorx IoT and Kepware connectivity to TPG for $523M (Mar 2026), shifting exclusively to product data value. Physical AI relevance centers on NVIDIA Omniverse integration into Creo/Windchill for real-time digital twin simulation, generative design in Creo, and AR-guided field service via Vuforia. Gartner 2026 PLM Magic Quadrant Leader (#1 in execution). Competes with Siemens Xcelerator and Dassault 3DEXPERIENCE across product-centric digital twin. SaaS transition underway via Creo+, Windchill+, Onshape, and Arena cloud-native offerings.
+PTC is a Boston-based industrial software company (~$2.45B ARR, ~7,000 employees) providing the product lifecycle backbone for discrete manufacturing: CAD (Creo), PLM (Windchill), ALM (Codebeamer), field service (ServiceMax), and AR (Vuforia). Refocused strategy in 2026 after divesting ThingWorx IoT and Kepware connectivity to TPG for $523M (Mar 2026), shifting exclusively to product data value. Physical AI relevance centers on NVIDIA Omniverse integration into Creo/Windchill for real-time digital twin simulation, generative design in Creo, and AR-guided field service via Vuforia. Gartner 2026 PLM Magic Quadrant Leader (#1 in execution). Competes with Siemens Xcelerator and Dassault 3DEXPERIENCE across product-centric digital twin. SaaS transition underway via Creo+, Windchill+, Onshape, and Arena cloud-native offerings. Schneider Electric announced acquisition of PTC for $22.6B ($205/share, 42% premium) in October 2026; closing expected Q3 2027. Combined entity targets 'industry's most complete Software & AI powerhouse' connecting PTC's CAD/PLM data with Schneider's AVEVA + Cognite industrial data.
 
 | | |
 | --- | --- |
-| **Type** | Big Tech |
+| **Type** | Big Tech (Schneider Electric acquisition announced Oct 2026, closing expected Q3 2027) |
 | **Revenue / Funding** | ~$2.45B ARR; ~$600M quarterly revenue (Q3 FY2026) |
 | **Physical AI thesis** | Product data as the digital thread — structured CAD/PLM data fuels AI-driven design, simulation, and service; NVIDIA Omniverse integration enables real-time physics-based digital twins |
 | **Platform coverage** | ~15% of blocks — Simulation (Creo Simulation + Omniverse), Data (Windchill product data), Agentic Framework (AI agents across portfolio) |
@@ -145,6 +145,8 @@ PTC is a Boston-based industrial software company (~$2.45B ARR, ~7,000 employees
 4. **ThingWorx divestiture creates IoT gap**: PTC exited industrial IoT (ThingWorx → TPG, Mar 2026). Manufacturers still need IoT connectivity for their PTC-managed products. This gap could be filled by edge platform capabilities — MicroShift + device management for IoT data collection that feeds back into Windchill.
 
 5. **Codebeamer for safety-critical compliance**: As Physical AI moves toward safety-critical deployment (autonomous vehicles, medical robots), Codebeamer's requirements traceability becomes relevant for certifying AI-driven systems. Monitor whether Codebeamer extends to robot policy validation workflows.
+
+6. **Schneider Electric acquisition reshapes competitive landscape**: The combined Schneider + AVEVA + Cognite + PTC entity becomes a formidable competitor to Siemens and Dassault in the industrial digital thread. Schneider brings operational technology (AVEVA for process industries, Cognite for industrial data contextualization) that PTC alone lacked after divesting ThingWorx. For the Digital Twin Runtime building block, this creates a vertically integrated competitor spanning product design (Creo/Windchill) through plant operations (AVEVA) with industrial data fabric (Cognite). Red Hat should monitor integration timelines and assess whether the combined entity's platform ambitions extend to edge/robotics infrastructure.
 
 ---
 

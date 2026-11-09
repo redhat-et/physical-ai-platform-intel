@@ -1090,6 +1090,38 @@ Skild Brain and S1 deployed on Foxconn assembly lines building NVIDIA Blackwell 
 
 ---
 
+### Ultra Robotics
+
+**Type**: `Startup`
+**Stage/Scale**: $62M total. $50M Series A (Oct 2026, Framework Ventures) + $12M seed (Y Combinator, Next View). Brooklyn, NY. Founded 2024
+**About**: Dual-arm stationary warehouse robots (OP1) for packing, sorting, and kitting in e-commerce fulfillment. Robots-as-a-Service model (monthly lease). Over 500K orders packed. Strategic partnership with Physical Intelligence — π0.6 model achieved 96.4% autonomy during full warehouse shifts (Feb 2026 deployment data). Rapid scaling: founding to $50M Series A in two years.
+
+**Solutions**:
+
+#### OP1 Warehouse Robot
+
+- **What it does**: Dual-arm stationary robot handling packing, sorting, and kitting tasks in e-commerce warehouses. Powered by Physical Intelligence π0 VLA models for manipulation.
+- **Building blocks covered**: [Robot Foundation Models](building-blocks.md#robot-foundation-models)
+- **Key features (functional)**: Dual-arm manipulation, packing/sorting/kitting, autonomous operation at 96.4% (π0.6 model)
+- **Key features (non-functional)**: 500K+ orders packed, RaaS pricing model, deployed across multiple U.S. warehouses
+- **Competes with**: Covariant (acquired by Amazon), Dexterity, RightHand Robotics — on warehouse manipulation
+- **Complements**: Physical Intelligence (π0 model provider), warehouse operators (GXO, DHL, etc.)
+- **Openness**: `Proprietary`
+- **Lock-in vectors**: Proprietary hardware, PI model dependency
+- **Source**: [Fortune](https://fortune.com/2026/10/09/ultra-raises-62-million-fast-growing-robots-service-tie-up-ai-research-firm-physical-intelligence/)
+
+**Platform relevance**:
+
+- **Partnership surface**: Validates π0 VLA deployment at production scale. RaaS model needs fleet management, OTA model updates, and monitoring — platform needs
+- **Competitive surface**: None — vertical solution, not platform
+- **What they need from a platform**: Fleet management, model lifecycle (OTA updates for π0 policies), edge inference optimization, monitoring and observability
+
+**Collaborations**: Physical Intelligence (π0 model partner), Y Combinator (investor)
+
+**Links**: [Fortune coverage](https://fortune.com/2026/10/09/ultra-raises-62-million-fast-growing-robots-service-tie-up-ai-research-firm-physical-intelligence/)
+
+---
+
 ### Logical Intelligence
 
 **Type**: `Startup`
@@ -1620,8 +1652,8 @@ Skild Brain and S1 deployed on Foxconn assembly lines building NVIDIA Blackwell 
 ### Eka Robotics
 
 **Type**: `Startup`
-**Stage/Scale**: $13M raised (E14 Fund). Founded 2025. Cambridge, MA
-**About**: Building Vision-Force-Action (VFA) foundation models — argues that language is a "helpful crutch" that misses the fundamental reality of force. Robots learn mass, friction, and inertia through sim-to-real RL rather than human imitation. Co-founded by MIT professor Pulkit Agrawal (Improbable AI Lab, IEEE Early Academic Career Award 2024) and ex-DeepMind researcher Tuomas Haarnoja (co-creator of SAC/Soft Actor-Critic). Team from MIT, Berkeley, Harvard, DeepMind, Boston Dynamics.
+**Stage/Scale**: $163M total raised. $150M Series A (Oct 2026, a16z + F-Prime, $1.45B valuation) + $13M seed (E14 Fund). Cambridge, MA
+**About**: Building Vision-Force-Action (VFA) foundation models — argues that language is a "helpful crutch" that misses the fundamental reality of force. Robots learn mass, friction, and inertia through sim-to-real RL rather than human imitation. Co-founded by MIT professor Pulkit Agrawal (Improbable AI Lab, IEEE Early Academic Career Award 2024) and ex-DeepMind researcher Tuomas Haarnoja (co-creator of SAC/Soft Actor-Critic). Team from MIT, Berkeley, Harvard, DeepMind, Boston Dynamics. Robots achieve 1,500 picks/hour (2.5× human baseline). Running undisclosed industrial pilots in pick-and-place and wire handling.
 
 **Solutions**:
 
@@ -1708,6 +1740,38 @@ Skild Brain and S1 deployed on Foxconn assembly lines building NVIDIA Blackwell 
 - **What they need from a platform**: Fleet orchestration across sites, integration with industrial digital twins (Siemens Xcelerator, Omniverse), safety certification frameworks
 
 **Links**: [Website](https://www.anybotics.com/), [Climate Investment](https://theaiinsider.tech/2025/09/23/anybotics-total-funding-at-150-million-after-climate-investments-joins-to-scale-autonomous-inspection-in-hazardous-sites/)
+
+---
+
+### Percepto
+
+**Type**: `Startup`
+**Stage/Scale**: Modi'in, Israel + Austin, TX. CEO Julien Bellanger. Multi-year contract with leading U.S. energy company
+**About**: Autonomous drone inspection platform pivoting to software-first Physical AI for mission-critical infrastructure. Launched Axion (Oct 2026) — hardware-agnostic platform using 160+ specialized AI models trained on 100K+ hours of autonomous inspection data over a decade. Shift from drone OEM to SaaS infrastructure intelligence: customers can use existing drone fleets, third-party sensors, or previously collected data. Natural language queries over inspection findings. Identifies anomalies by understanding relationships between components (downed wire → surrounding infrastructure, thermal anomaly → expected asset behavior).
+
+**Solutions**:
+
+#### Axion Physical AI Platform
+
+- **What it does**: Hardware-agnostic infrastructure inspection intelligence. Ingests data from any drone fleet, third-party sensors, or historical inspection archives. 160+ specialized AI models for anomaly detection, relationship-aware defect identification, and NL-queryable asset knowledge base.
+- **Building blocks covered**: [Model Monitoring](building-blocks.md#model-monitoring), [Data Annotation & Curation for Physical AI](building-blocks.md#data-annotation--curation-for-physical-ai)
+- **Key features (functional)**: Component-relationship-aware anomaly detection, NL query interface, multi-source data ingestion (drones, sensors, archives)
+- **Key features (non-functional)**: 160+ specialized models, 100K+ hours training data, SaaS delivery, hardware-agnostic
+- **Competes with**: ANYbotics (legged inspection), Field AI (autonomous exploration), DroneDeploy (drone analytics) — differentiates on software-only + decade of inspection data
+- **Complements**: Drone fleet operators, energy/utility companies, industrial inspection workflows
+- **Openness**: `Proprietary`
+- **Lock-in vectors**: Proprietary models, SaaS platform
+- **Source**: [Percepto](https://percepto.com/percepto-launches-hardware-agnostic-axion-platform-bringing-physical-ai-to-mission-critical-operations/)
+
+**Platform relevance**:
+
+- **Partnership surface**: Hardware-agnostic approach aligns with platform thinking — Axion needs infrastructure for model serving, data pipelines, and fleet integration
+- **Competitive surface**: None — vertical solution
+- **What they need from a platform**: Model serving infrastructure, data pipeline for multi-source ingestion, edge inference for real-time drone control, integration with industrial asset management systems
+
+**Collaborations**: U.S. energy companies (undisclosed), drone OEMs
+
+**Links**: [Website](https://percepto.com/), [Axion launch](https://percepto.com/percepto-launches-hardware-agnostic-axion-platform-bringing-physical-ai-to-mission-critical-operations/)
 
 ---
 
@@ -1976,6 +2040,50 @@ Skild Brain and S1 deployed on Foxconn assembly lines building NVIDIA Blackwell 
 - **What they need from a platform**: Robot middleware, fleet management, sim-to-real training infrastructure
 
 **Links**: (to be populated)
+
+---
+
+### AGIBOT
+
+**Type**: `Startup`
+**Stage/Scale**: Major Chinese humanoid robotics company. Shanghai. Co-founded by Peng Zhihui (President, CTO). Backed by major Chinese investors
+**About**: Full-stack humanoid robotics company building both hardware platforms and AI foundation models. Third-generation humanoid hardware (AHA3) is first commercial "Three Intelligences in One" platform integrating locomotion, interaction, and task execution. WITA-Omni omni-modal foundation model integrates visual perception, speech, real-time dialogue, facial expressions, and physical actions — ranks #1 on Daily-Omni benchmark. GO-3 next-gen embodied AI foundation model in preview. Link-U OS 1.0 robot operating system launched alongside G2 Max industrial robot. Introduced "Worken" productivity metric (Effective Intelligent Work Hours = Active Robots × Autonomous Hours × Output Efficiency Ratio). Expanding through AGIBOT WORLD 2026, MEgo product family, and Genie Sim 3.0.
+
+**Solutions**:
+
+#### AHA3 Humanoid Architecture
+
+- **What it does**: Third-generation humanoid hardware platform integrating locomotion, interaction, and task execution intelligence with advances in motor-drive technology, integrated computing, Wi-Fi 6 and 5G connectivity.
+- **Building blocks covered**: [Robot Foundation Models](building-blocks.md#robot-foundation-models)
+- **Key features (functional)**: Three-intelligences-in-one architecture, high-speed connectivity, integrated computing
+- **Key features (non-functional)**: Commercial production platform, not just research prototype
+- **Openness**: `Proprietary`
+
+#### WITA-Omni Foundation Model
+
+- **What it does**: Omni-modal foundation model integrating visual perception, speech, real-time dialogue, facial expressions, and physical actions into continuous interaction system. Supports full-duplex conversation with coordinated speech and movement.
+- **Building blocks covered**: [Robot Foundation Models](building-blocks.md#robot-foundation-models), [Agentic Framework](building-blocks.md#agentic-framework)
+- **Key features (functional)**: Full-duplex conversation, coordinated speech + movement, on-device deployment
+- **Key features (non-functional)**: #1 on Daily-Omni benchmark for embodied interaction
+- **Competes with**: GR00T N1.7/N2 (NVIDIA), pi0 (Physical Intelligence), Gemini Robotics (Google) — on VLA/multimodal robot foundation models
+- **Openness**: `Proprietary`
+
+#### Link-U OS 1.0
+
+- **What it does**: Robot operating system for AGIBOT hardware platforms. Launched alongside G2 Max industrial robot.
+- **Building blocks covered**: [Robot Middleware](building-blocks.md#robot-middleware)
+- **Competes with**: ROS 2 (OSRA), Isaac ROS (NVIDIA), Intrinsic Core (Google) — on robot middleware/OS
+- **Openness**: `Proprietary`
+
+**Platform relevance**:
+
+- **Partnership surface**: Chinese ecosystem — limited direct partnership surface for Red Hat. Technical indicators (WITA-Omni rankings, AHA3 architecture) signal the competitive bar for humanoid AI
+- **Competitive surface**: Link-U OS competes with open robot middleware. WITA-Omni competes with GR00T/pi0 for VLA leadership
+- **What they need from a platform**: Likely building internal infrastructure; Chinese companies typically vertically integrated
+
+**Collaborations**: NVIDIA (GR00T N models adopted), Genie Sim 3.0
+
+**Links**: [Website](https://www.agibot.com/), [Innovation Day announcement](https://www.agibot.com/article/231/detail/131.html)
 
 ---
 

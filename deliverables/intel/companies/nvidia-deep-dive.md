@@ -1,7 +1,7 @@
 # NVIDIA — Deep Dive Research
 
 **Date**: 2026-06-22
-**Last updated**: 2026-09-22
+**Last updated**: 2026-11-09
 **Classification**: Internal analysis
 
 Supporting research for the [NVIDIA competitive profile](nvidia.md). Covers OSS foundations analysis, acquisition deep-dives, product architectures, governance risks, hardware platform details, partnership ecosystem, and detailed competitive analysis with Red Hat platform mapping.
@@ -36,6 +36,7 @@ Supporting research for the [NVIDIA competitive profile](nvidia.md). Covers OSS 
 | 2026-08 | GTC Washington: Mega Omniverse Blueprint expansion for robot fleet simulation (Siemens first partner) |
 | 2026-08 | Vera Rubin platform in full production. R100 GPU: 336B transistors, 50 PFLOPS FP4, 288 GB HBM4 |
 | 2026-09 | [E2E Reference Robotics Workflow](https://docs.nvidia.com/learning/physical-ai/gr00t-e2e-workflow/latest/index.html): first public validated pipeline from teleoperation → GR00T 1.7 post-training → Jetson Thor deployment (Unitree G1, pick-and-place). Adopts HuggingFace LeRobot data format. [Isaac ROS Deploy](https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_deploy) released: LEAPP → ONNX → Triton → ros2_control policy deployment |
+| 2026-10 | GTC Berlin: GR00T N1.7 GA with commercial licensing, GR00T N2 previewed (DreamZero architecture, #1 RoboArena), Isaac Lab 3.0 early access, Agile ONE SN reference humanoid announced. FANUC, ABB, YASKAWA, KUKA integrating Omniverse + Isaac into virtual commissioning |
 
 ### Acquisitions — What Each Brought
 

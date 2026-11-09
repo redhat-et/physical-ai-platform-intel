@@ -2,13 +2,65 @@
 
 > Papers, talks, videos, and blog posts on Physical AI — world models, robot learning, sim-to-real, and related topics
 
-**Last Updated**: 2026-09-16
+**Last Updated**: 2026-11-09
 
 ---
 
 ## JEPA (Joint-Embedding Predictive Architecture)
 
 *Papers, talks, and videos specifically about JEPA*
+
+### Proving and Improving the Platonic Representation Hypothesis with JEPAs [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2610.39302)
+
+**Authors/Presenters**: [Randall Balestriero](ecosystem.md#randall-balestriero), [Yann LeCun](ecosystem.md#yann-lecun)
+
+**Date**: 2026-10
+
+**Summary**: Turns the Platonic Representation Hypothesis — that models trained on different modalities converge to the same representation — into a formal theorem. Proves that JEPAs trained on "good views" (two observations of one scene) learn the same representation up to one rotation, regardless of modality. Shows next-token prediction is a JEPA with "bad views," explaining why LLMs align with vision only through scale. A 109M-parameter text JEPA aligns better with DINOv2/CLIP image encoders than all evaluated LLMs up to 72B parameters.
+
+**Key Findings**:
+
+- JEPAs trained on good views (two observations of one scene) converge to identical representations up to rotation — proven, not just conjectured
+- Next-token prediction is formally a JEPA with "bad views" (parts of single document), explaining inefficient cross-modal alignment through scale
+- 109M text JEPA outperforms all LLMs up to 72B on cross-modal alignment — 42× more sample-efficient than autoregressive training
+- Applying a single learned rotation to separately trained encoders yields image captioner achieving CIDEr 0.838 on COCO without paired training
+- Scaling law of alignment validated from 145K captions to 940M web image texts, predicting unseen runs within seed noise
+
+**Relevance to World Models**: Foundational theoretical result for the JEPA research programme. Formally establishes why JEPAs are the principled path to unified multimodal representations — positive views, not scale alone, are the lever. Directly validates the V-JEPA / I-JEPA architecture family and provides a recipe for efficient cross-modal alignment that could apply to robotics (vision-proprioception-force modalities in a shared latent space). The 42× sample efficiency gap between JEPA and autoregressive training has implications for the Training Infrastructure building block — smaller models trained with JEPA-style objectives may outperform much larger autoregressive models for physical AI tasks.
+
+### AD-E2E-JEPA: A Joint-Embedding Predictive Architecture For End-to-End Autonomous Driving [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2609.34085)
+
+**Authors/Presenters**: Haoran Zhu, Wancong Zhang, [Yann LeCun](ecosystem.md#yann-lecun), Anna Choromanska
+
+**Date**: 2026-09
+
+**Summary**: Evaluates existing JEPA-based world models (LeWM, DINO-WM, JEPA-WM) for autonomous driving; finds they are either accurate but expensive, or efficient but insufficient for planning. Introduces SIGReg-regularized learnable projector reducing planning patches by 16× and embedding dimension by 4× — 100× inference speedup while retaining planning performance. Self-supervised pretrained projector boosts downstream imitation learning from 80.2 to 85.4 EPDMS on NAVSIMv2.
+
+**Key Findings**:
+
+- Systematic evaluation of LeWM, DINO-WM, JEPA-WM for driving — accuracy vs. compute tradeoff gap identified
+- SIGReg-regularized projector: 16× reduction in planning patches, 4× in embedding dimension, 100× inference speedup
+- NAVSIMv2: 67.3/72.9 EPDMS with safety metrics, 84.1/86.5 without (goal-conditioned zero-shot planning)
+- Self-supervised pretraining boosts imitation learning 80.2 → 85.4 EPDMS
+- 0.8 seconds for 8-frame rollout over 256 candidate trajectories
+
+**Relevance to World Models**: Co-authored by Yann LeCun — advances JEPA into autonomous driving, evaluating multiple JEPA world model variants. The 100× inference speedup through learned compression is directly relevant to edge deployment constraints (Jetson-class hardware). Connects to the AV use case and the Simulation Engines building block (JEPA world models as lightweight planning alternatives to full physics simulation).
+
+### Atom-JEPA: Joint-Embedding Predictive Architecture for 3D Atomistic Systems [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2610.08400)
+
+**Authors/Presenters**: Kasper Helverskov Petersen, Rasmus Hannibal Tirsgaard, François R J Cornet, Mikkel Jordahn, Mikkel N. Schmidt
+
+**Date**: 2026-10
+
+**Summary**: Self-supervised JEPA pretraining on unlabeled 3D atomic structures for molecular property prediction. Achieves state-of-the-art on ADMET and quantum-chemical property prediction tasks. Extends JEPA beyond vision/language/video into scientific 3D atomistic domains.
+
+**Key Findings**:
+
+- JEPA pretraining on unlabeled 3D structures — no labeled data needed for representation learning
+- State-of-the-art on molecular ADMET and quantum-chemical property prediction
+- Demonstrates JEPA generalization beyond vision/language to scientific 3D data
+
+**Relevance to World Models**: Extends JEPA architecture family into molecular/materials science — relevant to the Scientific Discovery and Molecular Design use cases. Demonstrates that the JEPA self-supervised paradigm generalizes to 3D atomistic data, complementing V-JEPA (video) and AD-E2E-JEPA (driving). Further evidence for the Platonic Representation Hypothesis: JEPA-style objectives learn useful representations across fundamentally different data modalities. Part of the growing domain-specific JEPA family alongside Mol-JEPA, Polymer-JEPA, and BioM-JEPA.
 
 ### V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2603.14482)
 
@@ -819,6 +871,57 @@
 
 **Relevance to World Models**: Extends the WAM paradigm (DreamZero) with in-context learning from human demonstrations — rather than requiring robot-specific training data for each task, a single human video specifies the intent. Architecturally related to Demo-JEPA (which also uses demonstrations as goal specifications) but operates in video space rather than latent space. The 29.5pp improvement over standard WAMs suggests that human video provides a richer task specification than language instructions alone, relevant to the Data Collection & Curation building block.
 
+### Agentic World Action Models [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2610.30136)
+
+**Authors/Presenters**: Zhuoyang Liu, Dantong Niu, Botong Zhang, Boning Shao, Jing Wang, Ruijie Zheng, Yuvan Sharma, Runyu Lu, Jiaming Liu, Renrui Zhang, Roei Herzig, Yutong Bai, Ken Goldberg, Danfei Xu, Yuke Zhu, Guanzhi Wang, Linxi "Jim" Fan, Trevor Darrell
+
+**Date**: 2026-10
+
+**Summary**: Bridges code-based agentic planning with joint video+action prediction in a mixture-of-transformers architecture. Three coupled generative streams (code, video, actions) — code both structures multi-step prediction within the world model and represents skills as reusable programs. Automated curation pipeline labels robot and human video trajectories with aligned programs and consolidates into reusable skill libraries. Outperforms both VLA and WAM baselines on RoboTwin 2.0 and physical bimanual manipulation.
+
+**Key Findings**:
+
+- Mixture-of-transformers with three expert streams (code, video, action) jointly modeled in unified architecture
+- Code serves dual role: structures multi-step prediction/control within world model AND represents skills as reusable programs for execution
+- Automated curation pipeline labels trajectories with aligned programs, builds reusable skill libraries
+- Outperforms both VLA and WAM baselines on RoboTwin 2.0 and physical bimanual tasks on language following, semantic reasoning, and robustness
+
+**Relevance to World Models**: Extends the WAM paradigm (DreamZero) with agentic code planning — the first architecture to unify code generation, video prediction, and action prediction in a single model. Architecturally relevant to the Agentic Framework building block: code-as-skill-representation connects WAMs to the Strands Agents / Kagenti orchestration layer. The Jim Fan (NVIDIA) + Trevor Darrell (Berkeley) + Ken Goldberg (Berkeley) authorship signals convergence between the NVIDIA WAM programme and academic robotics.
+
+### What Does World Modeling Actually Improve in Robot Action Learning? [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2610.34593)
+
+**Authors/Presenters**: Hanwen Cui, Yuanyuan Li, Qing Guo, Zhida Zhang, Chao Chen, Xi Chen, Jie Cao
+
+**Date**: 2026-10
+
+**Summary**: Controlled ablations within FastWAM and OpenWAM isolating effect of future-video prediction loss on execution behavior. Predictive supervision increases success by 24.38 pp (FastWAM) and 72.91 pp (OpenWAM) on seen tasks, but benefits do not consistently persist under distribution shifts. Introduces future-video prediction as auxiliary objective for π₀.₅, boosting success from 82.94% to 89.19% with a lightweight Transformer predictor used only at training time.
+
+**Key Findings**:
+
+- Predictive supervision increases success rates by 24–73 pp on familiar tasks (controlled ablation, architecture/data/steps held constant)
+- Gains appear across multiple trajectory clusters, not just from shifting trajectory distributions
+- Benefits do not consistently persist under distribution shifts — unseen tasks and environmental randomizations show no reliable advantage
+- Adding lightweight video predictor as auxiliary objective to π₀.₅ boosts success from 82.94% to 89.19% — gains need not rely on large pretrained video DiT
+
+**Relevance to World Models**: First rigorous causal study of whether world modeling actually helps robot action learning. The nuanced finding — strong gains on seen tasks but no reliable transfer — has direct implications for the Sim-to-Real Transfer Pipeline building block: world models improve in-distribution execution but may not substitute for domain randomization or real-world fine-tuning for generalization. The π₀.₅ auxiliary result suggests a practical recipe for the Training Infrastructure block: add lightweight video prediction as training-time regularizer without inference cost.
+
+### World Dreamer v5-lite: A Multi-Robot World Action Model with One Dreamer [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2610.37518)
+
+**Authors/Presenters**: Guoning Wu, Zijian Cai, Yuhang Zhang, Ying Liu, Yongbin Zheng (World Agents)
+
+**Date**: 2026-10
+
+**Summary**: Multi-robot world-action model using a shared spatial world state for robot-specific action prediction. Calibrated features from pretrained video encoder projected into workspace coordinates; VLM provides scene context plus one query per robot. Masked-view cooperative training withholds selected camera views to force cross-agent spatial reasoning. Trained on 10K+ hours across 20 simulated robot types plus real robots. Achieves 74.0% on RoboFactory (+23.7 pp over best baseline), 78.8% on real tasks (+13.8 pp).
+
+**Key Findings**:
+
+- Shared spatial state in workspace coordinates — spatial size fixed as views added, enabling arbitrary robot count
+- Masked-view cooperative training forces cross-agent reasoning by withholding selected camera views while retaining all action targets
+- 74.0% mean success on RoboFactory (+23.7 pp), 78.8% on real-robot tasks (+13.8 pp)
+- Trained on 10K+ hours from 20 simulated robot types, RoboFactory, and real robots
+
+**Relevance to World Models**: First multi-robot WAM — extends the single-robot DreamZero/AW-0 paradigm to fleet coordination. The shared spatial state representation in workspace coordinates is architecturally significant: it decouples the world model from individual robot embodiments, potentially enabling cross-robot transfer. Relevant to Fleet Management building block and the edge-cloud System 1/System 2 pattern (Strands Agents architecture) where a central world model coordinates multiple edge robots.
+
 ### NVIDIA Cosmos-H-Dreams: Real-Time Generative Physics Simulation for Surgical Robotics [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2608.24199)
 
 **Authors/Presenters**: Javier Gamazo Tejero, Lukas Zbinden, Keyur Sheth, Raghavendra K M, Nadim Daher, Diego Granero Maraña, Filip Binkiewicz, Patrick Thornycroft, Mahdi Azizian, Sean D. Huver ([NVIDIA](ecosystem.md#nvidia) + CMR Surgical)
@@ -1580,6 +1683,23 @@
 ## Applications & Use Cases
 
 *Papers demonstrating practical applications in robotics, autonomous systems, etc.*
+
+### AWARE: Adaptive World-Models for Anomaly Recognition — A Framework for Robot Dynamics Prediction and Introspection [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2610.32742)
+
+**Authors/Presenters**: Luke Beddow, George Mavroghenis, Rodrigo Chacon Quesada, Kamil Dreczkowski, Cong Sun, Jiankai Wang, Oscar Kwong-Fai Pang, Antoine Cully
+
+**Date**: 2026-10
+
+**Summary**: World model framework for anomaly detection using only external camera monitoring — no onboard sensors required. Estimates system dynamics and predicts states from camera observations; inferred dynamics parameters decoded to identify fault sources. Tested on 240 real-world robotic crane trajectories: 26% improvement in anomaly classification over strongest baseline, 88% accuracy localizing specific degrading motor.
+
+**Key Findings**:
+
+- Camera-only anomaly detection — no onboard sensor access required (addresses legacy hardware and security-restricted environments)
+- 26% improvement in anomaly classification over strongest baseline on 240 real-world crane trajectories
+- 88% accuracy localizing specific degrading motor from inferred dynamics parameters
+- World model infers dynamics parameters that can be decoded to identify fault sources
+
+**Relevance to World Models**: Novel application of world models to industrial anomaly detection — extends the paradigm beyond policy generation into predictive maintenance. Directly relevant to the Industrial Inspection use case and the Model Monitoring building block. The camera-only approach aligns with the Percepto Axion pattern (infrastructure monitoring via external sensors) and ANYbotics industrial inspection. Bridges world models and digital twin monitoring.
 
 ### GAIA-1: A Generative World Model for Autonomous Driving [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2309.17080)
 

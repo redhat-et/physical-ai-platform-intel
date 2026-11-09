@@ -1,7 +1,7 @@
 # NVIDIA — Competitive Profile
 
 **Date**: 2026-06-22
-**Last updated**: 2026-09-22
+**Last updated**: 2026-11-09
 **Classification**: Internal analysis
 
 See [deep-dive](nvidia-deep-dive.md) for OSS foundations, acquisition details, and technical architecture.
@@ -27,9 +27,9 @@ NVIDIA is a $3.5T+ semiconductor company that controls the dominant AI infrastru
 | Product | What It Does |
 | --- | --- |
 | **Isaac Sim** | GPU-accelerated robotics simulator with PhysX + Newton physics, RTX rendering, USD scene format. Depends on proprietary Omniverse Kit SDK |
-| **Isaac Lab** | Open-source robot learning framework (BSD-3) built on Isaac Sim. RL training with Gymnasium interface |
+| **Isaac Lab** | Open-source robot learning framework (BSD-3) built on Isaac Sim. RL training with Gymnasium interface. Isaac Lab 3.0 in early access (Oct 2026) |
 | **Newton** | GPU-accelerated physics engine (Apache 2.0, Linux Foundation). 8 pluggable solvers including MuJoCo Warp. CUDA-only via Warp |
-| **GR00T N1.7** | Open-weight humanoid VLA foundation model (GA). Dual-system: VLM (Cosmos-Reason2-2B backbone) + DiT actor. State/action dims expanded to 132/40. ONNX+TensorRT export. GR00T N2 previewed (DreamZero architecture, #1 on RoboArena) |
+| **GR00T N1.7** | Open-weight humanoid VLA foundation model, GA with commercial licensing (Oct 2026, GTC Berlin). Dual-system: VLM (Cosmos-Reason2-2B backbone) + DiT actor. State/action dims expanded to 132/40. ONNX+TensorRT export. GR00T N2 previewed — DreamZero-based WAM architecture, #1 on MolmoSpaces and RoboArena, 2x success rate over leading VLAs. Available end 2026 |
 | **GR00T Reference Humanoid** | Open reference design: Unitree H2 Plus chassis + Sharpa 5-finger hands + Jetson AGX Thor T5000 (2,070 FP4 TFLOPS). 75 DoF, ~6 ft, 150 lbs. Academic partners: Ai2, ETH Zurich, Stanford, UCSD. Available late 2026 |
 | **Cosmos** | World foundation models for synthetic video/world data generation. Cosmos 3 (Nano 16B, Super 64B) open under OpenMDW 1.1. Cosmos 3 Edge (2B) announced |
 | **NIM** | Inference microservices. LLM/VLM NIMs use vLLM or SGLang as backend; model-free NIM containers support any vLLM/SGLang-compatible model. Rubin-optimized profiles added post-GTC 2026 |
@@ -290,6 +290,7 @@ NVIDIA is a $3.5T+ semiconductor company that controls the dominant AI infrastru
 | **YASKAWA** | Industrial (600K+ robots) | Omniverse + Isaac; Jetson in controllers |
 | **Figure AI** | Humanoid | Cosmos + Isaac + GR00T; Jetson Thor adopter |
 | **Boston Dynamics** | Humanoid | Jetson Thor in Atlas humanoid; also Google DeepMind partner |
+| **Agile Robots** | Humanoid | Agile ONE SN: 31-DoF reference humanoid built on Isaac GR00T + Jetson Thor, expected 2027 |
 | **Agility** | Humanoid | Cosmos + Isaac ecosystem; Jetson Thor adopter |
 | **Amazon Robotics** | Warehouse | Mega Omniverse Blueprint for robot fleet simulation; Jetson Thor adopter |
 | **1X** | Humanoid | Cosmos + Isaac Sim + Isaac Lab |

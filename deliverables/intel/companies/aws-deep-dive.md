@@ -1,7 +1,7 @@
 # AWS (Amazon Web Services) — Deep Dive Research
 
 **Date**: 2026-10-03
-**Last updated**: 2026-10-03
+**Last updated**: 2026-11-09
 **Classification**: Internal analysis — not for public repo
 
 Supporting research for the [AWS competitive profile](aws.md). This document covers the six-capability reference architecture, Strands Agents/Robots technical architecture, service deprecation history, and the edge-cloud System 1/System 2 pattern.
@@ -32,6 +32,7 @@ Supporting research for the [AWS competitive profile](aws.md). This document cov
 | 2026-08 | Strands Labs launched with Strands Robots (experimental) — physical hardware integration |
 | 2026-08 | Strands Robots + LeRobot + GR00T demo at AWS summit — SO-101 arm + Spot quadruped |
 | 2026-09 | p6-b300.48xlarge instances GA — B300 × 8, $148.54/hr on-demand |
+| 2026-10 | Physical AI Toolchain launched (open-source). End-to-end robotics workflow combining AWS services + NVIDIA Physical AI stack |
 
 ### Acquisitions — What Each Brought
 
