@@ -20,6 +20,10 @@ Supporting research for the [Archetype AI competitive profile](archetype-ai.md).
 | 2025-03 | Deployed "Lenses" (early agents) with Kajima, City of Bellevue, Khasm Labs |
 | 2025-11 | Series A: $35M led by IAG Capital Partners and Hitachi Ventures |
 | 2025-11 | Launched Archetype Platform for Physical Agents deployment |
+| 2026-04 | Dong Lin joins as Principal Research Engineer, leading Foundation Model Team |
+| 2026-05 | Published "Adaptive World Models" research paper |
+| 2026-08 | Jennifer Toton joins as Chief Marketing Officer |
+| 2026-11 | Launched self-service free trial on Archetype AI Cloud |
 
 ### Acquisitions — What Each Brought
 
@@ -99,13 +103,13 @@ Absence of disclosed OSS dependencies suggests either:
 
 Not applicable — no OSS projects stewarded by Archetype AI.
 
-**Developer Ecosystem**: No public GitHub organization, no community forums disclosed, no hackathons or developer programs announced as of November 2025. Access model: enterprise sales, not self-service developer onboarding.
+**Developer Ecosystem**: No public GitHub organization or open-source weights as of November 2026. However, their access model shifted from pure enterprise sales to self-service developer onboarding with a 14-day free trial on Archetype AI Cloud. Documentation is public, and APIs are exposed, including integrations for AI coding agents (Claude Code, Cursor, Codex).
 
 ---
 
 ## 5. Hardware Platform Details
 
-Not applicable — Archetype AI is software-only. Hardware partnerships are deployment targets (Dell, AT&T), not co-designed silicon.
+Archetype AI is primarily software-only, but heavily targets distributed edge AI. A major partnership with T-Mobile and NVIDIA aims to turn telecom cell sites into edge AI infrastructure, running Archetype's models on NVIDIA RTX PRO 6000 Blackwell Server Edition GPUs to eliminate cloud latency.
 
 ---
 
@@ -115,6 +119,7 @@ Not applicable — Archetype AI is software-only. Hardware partnerships are depl
 | --- | --- | --- | --- |
 | **Kajima Corporation** | Undisclosed construction projects | Early deployment partner (March 2025) | Equipment utilization monitoring; multi-camera + environmental data fusion |
 | **City of Bellevue** | 43 GB/day per intersection | Pedestrian safety Lens via Khasm Labs; Dell edge hardware + AT&T network | Video analytics on edge (consumer-grade GPUs) |
+| **T-Mobile / NVIDIA** | US telecom network | Distributed Edge AI partnership (March 2026) | Deploying Archetype AI on T-Mobile cell sites powered by NVIDIA RTX PRO 6000 Blackwell GPUs |
 | **NTT DATA** | Undisclosed | Manufacturing + telecommunications deployments | Integration details not public |
 | **Dell Technologies** | Edge hardware supplier | OEM partnership for edge deployments | Validated on Dell platforms; no exclusive deal disclosed |
 | **AT&T** | Network provider | Edge connectivity (Bellevue deployment) | Hosting on AT&T network; no MVA details disclosed |

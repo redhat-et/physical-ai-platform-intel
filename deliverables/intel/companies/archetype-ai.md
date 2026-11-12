@@ -1,7 +1,7 @@
 # Archetype AI — Competitive Profile
 
 **Date**: 2026-09-17
-**Last updated**: 2026-09-17
+**Last updated**: 2026-11-12
 **Classification**: Internal analysis — not for public repo
 
 See [deep-dive](archetype-ai-deep-dive.md) for OSS foundations, acquisition details, and technical architecture.
@@ -10,13 +10,13 @@ See [deep-dive](archetype-ai-deep-dive.md) for OSS foundations, acquisition deta
 
 ## At a Glance
 
-Archetype AI is a VC-backed startup building foundation models for industrial sensor data analysis — a distinct niche from robotics-focused world models. Newton TimeFusion (2B parameters) unifies time-series sensor data with natural language using "Universal Tokens," enabling conversational interfaces for equipment monitoring, anomaly detection, and predictive maintenance. Founded by Google ATAP veterans, the company targets manufacturing, construction, energy, and smart cities with edge-deployable Physical Agents.
+Archetype AI is a VC-backed startup building foundation models for industrial sensor data analysis — a distinct niche from robotics-focused world models. Their "Adaptive World Models" paradigm emphasizes autonomous discovery of operational structure from local sensor observations. Newton TimeFusion (2B parameters) unifies time-series sensor data with natural language using "Universal Tokens." Founded by Google ATAP veterans, the company targets manufacturing, construction, energy, and smart cities with edge-deployable Physical Agents. In late 2026, they opened the platform via Archetype AI Cloud with a self-service free trial, and partnered with T-Mobile and NVIDIA for distributed edge AI networks.
 
 | | |
 | --- | --- |
 | **Type** | Startup |
 | **Revenue / Funding** | $48M raised ($13M seed April 2024, $35M Series A November 2025) |
-| **Physical AI thesis** | Foundation model for industrial IoT — sensor fusion + natural language for operational intelligence |
+| **Physical AI thesis** | Adaptive World Models for industrial IoT — sensor fusion + natural language for operational intelligence, deployed locally |
 | **Platform coverage** | ~20% of blocks — concentrated in Models, Inference, Agentic Framework |
 | **Relationship to Red Hat** | Complement — targets industrial operations, edge deployment aligns with MicroShift/Device Edge |
 
@@ -27,8 +27,9 @@ Archetype AI is a VC-backed startup building foundation models for industrial se
 | Product | What It Does |
 | --- | --- |
 | **Newton TimeFusion** | 2B-parameter multimodal model unifying time-series sensor data with natural language via Universal Tokens |
-| **Archetype Platform** | Physical Agent deployment system (cloud, on-prem, edge) with no-code Agent Toolkit and REST/Python APIs |
-| **Newton Agents** | Pre-built agents for anomaly detection, task verification, process intelligence, workforce augmentation |
+| **Archetype Platform** | Physical Agent deployment system (Archetype AI Cloud, on-prem, edge) with no-code Agent Toolkit and REST/Python APIs |
+| **Newton Agents** | Pre-built agents for Anomaly Discovery, Operational State Monitoring, and Rare Event Detection |
+| **Signal** | Open design system for Physical AI interfaces |
 
 ---
 
@@ -237,6 +238,8 @@ Archetype AI is a VC-backed startup building foundation models for industrial se
 
 | Partner | Type | Significance |
 | --- | --- | --- |
+| **NVIDIA** | Compute | Accelerated computing platform for distributed AI inference (RTX PRO 6000 Blackwell Server Edition GPUs) |
+| **T-Mobile** | Telecom | Distributed network infrastructure, turning cell sites into edge AI infrastructure |
 | **Dell** | Hardware | Edge deployment hardware for City of Bellevue (consumer-grade GPUs) |
 | **AT&T** | Telecom | Network infrastructure for edge deployments |
 | **Hitachi Ventures** | Industrial conglomerate | Series A co-lead investor, potential manufacturing/energy integration |
@@ -268,10 +271,10 @@ Archetype AI is a VC-backed startup building foundation models for industrial se
 
 1. **Complementary partner for industrial Digital Twin use cases**: Newton addresses industrial sensor fusion (manufacturing, construction, energy) where our robotics-focused research has less coverage. Potential integration: Newton models served via vLLM-Omni on OpenShift, Physical Agents orchestrated via Kagenti on Device Edge (MicroShift).
 
-2. **Edge deployment validation**: City of Bellevue deployment (43 GB/day per intersection on consumer GPUs + AT&T network) demonstrates real-world edge AI at scale. Use case aligns with our Device Edge + MicroShift positioning. Partner opportunity: run Archetype Platform on RHEL/MicroShift instead of vendor-neutral deployment.
+2. **Edge deployment validation**: T-Mobile/NVIDIA partnership and City of Bellevue deployment demonstrate real-world edge AI at scale. Use case aligns with our Device Edge + MicroShift positioning. Partner opportunity: run Archetype Platform on RHEL/MicroShift instead of vendor-neutral deployment.
 
 3. **Foundation model differentiation from robotics players**: Newton's time-series + language fusion (not vision-centric) fills a gap in the Physical AI foundation model landscape. Complements rather than competes with vision-based world models (V-JEPA, Cosmos). Platform value: serve both model families on unified inference infrastructure.
 
 4. **Proprietary model risk**: No OSS foundation, no disclosed training data, closed inference engine. Customers locked into Newton's embedding space and API. Monitor: will they open-source older model versions (OpenAI/Meta pattern) or remain fully closed (Wayve pattern)?
 
-5. **Go-to-market timing**: Early-stage deployments (Kajima, Bellevue) suggest 2026-2027 scaling phase. Partnership window: engage now before incumbents (Siemens, Rockwell Automation) acquire or integrate. Risk: industrial OEMs may build in-house sensor foundation models using their proprietary equipment data.
+5. **Go-to-market scaling**: The 2026 launch of Archetype AI Cloud with a self-service free trial signals a shift from enterprise-only sales to developer-led adoption. Partnership window: engage now before incumbents (Siemens, Rockwell Automation) acquire or integrate. Risk: industrial OEMs may build in-house sensor foundation models using their proprietary equipment data.

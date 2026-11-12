@@ -854,6 +854,22 @@
 
 *Papers on world models, DreamerV3, latent models, etc.*
 
+### Physical System Understanding Requires Locally Adapted World Models [<img src="templates/icons/pdf.svg" alt="pdf" height="16">](https://archetypeaiassets.netlify.app/Physical-System-Understanding-Requires-Locally-Adapted-World-Models.pdf)
+
+**Authors/Presenters**: Archetype AI Team
+
+**Date**: 2026-05
+
+**Summary**: Introduces "Adaptive World Models," a paradigm where physical systems autonomously discover their operational structure directly from multimodal sensor observations. The architecture combines a universal pre-trained foundation model with adaptive layers that continuously learn each machine's specific operational ontology and evolving dynamics.
+
+**Key Findings**:
+
+- Proposes that true operational intelligence must emerge from local sensor observations rather than predefined assumptions or rules.
+- Adaptive World Models consist of a globally pre-trained foundation model (providing broad prior knowledge) paired with adaptive layers for local deployment context.
+- Operational behavior must be represented as discrete, understandable states (operational ontology) to enable reasoning, memory, and human-machine collaboration.
+
+**Relevance to World Models**: Establishes a framework for sensor-based (non-visual) world models in industrial and infrastructure applications. Emphasizes the necessity of local edge adaptation for world models interacting with specific physical deployments, directly aligning with distributed AI inference and edge deployment strategies.
+
 ### Zero-WAM: In-Context World-Action Modeling from Human Videos for Open-Ended Task Generalization [<img src="templates/icons/arxiv.svg" alt="arxiv" height="16">](https://arxiv.org/abs/2608.26103)
 
 **Authors/Presenters**: Jiaming Zhou, Qihang Zhang, Gangwei Xu, Cunxin Fan, Yujie Zhao, Ruilin Wang, Yiming Luo, Shuai Yang, Xing Zhu, Yujun Shen, Junwei Liang, Yinghao Xu
