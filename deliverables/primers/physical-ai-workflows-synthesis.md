@@ -1,8 +1,10 @@
 # Physical AI Data Pipelines & Workflows — Synthesis
 
-**Date**: 2026-06-25
+**Date**: 2026-11-19 (refresh of 2026-06-25 draft)
 **Status**: Draft for discussion
-**Based on**: Deep research of NVIDIA's [skills catalog](../references/nvidia-skills-analysis.md) (224 skills, [deep read](../references/nvidia-skills-deepread.md)), [use-case documentation](../references/nvidia-usecases-survey.md), [Metropolis/VSS architecture](../references/nvidia-metropolis-vss.md), [OSMO orchestrator](../references/nvidia-osmo.md), and [FOX Blueprint](../references/nvidia-fox-blueprint.md).
+**Based on**: Deep research of NVIDIA's [skills catalog](../references/nvidia-skills-analysis.md) (470 skills as of Nov 2026; [deep read](../references/nvidia-skills-deepread.md)), [use-case documentation](../references/nvidia-usecases-survey.md), [Metropolis/VSS architecture](../references/nvidia-metropolis-vss.md) (VSS 3.3.0), [OSMO orchestrator](../references/nvidia-osmo.md), and [FOX Blueprint](../references/nvidia-fox-blueprint.md) (early access, Nov 2026).
+
+> **Refresh note (Nov 2026)**: NVIDIA developments since June that affect this synthesis: (1) the Physical AI Data Factory is productized as **Cosmos Data Factory (CDF)** with **Airflow-on-Kubernetes** as primary orchestrator — OSMO demoted to a secondary backend (external endpoints only); (2) **DeepStream 9.2 sources went Apache-2.0** in a public monorepo; (3) the skills catalog doubled to **470 skills / 68 products**, adding robotics policy training/deployment, physics-engine selection, and CDF workflow skills; (4) **Newton** (with MuJoCo Warp) became the recommended-default open physics engine; (5) **VSS 3.3.0** added a stream-routing controller (SDRC), multi-view 3D tracking (RT-CV-3D), an operations CLI, and agent memory; (6) the **FOX Blueprint** entered early access with a published SMT-line reference example; (7) new open blueprints: Halos Outside-In Safety, SOP Monitoring, Multi-Agent Intelligent Warehouse, AI Factory Operations Agent.
 
 ---
 
@@ -75,7 +77,7 @@ OPERATIONS LAYER
 
 **Key characteristics**: Simulation-heavy data layer; RL-based training; hard real-time inference at edge; closed-loop improvement from operational data.
 
-**NVIDIA components**: Isaac Sim, Isaac Lab, Isaac ROS, Omniverse (NuRec, SimReady), Cosmos Transfer, GR00T, OSMO, Jetson.
+**NVIDIA components**: Isaac Sim, Isaac Lab, Isaac ROS, Omniverse (NuRec, SimReady), Cosmos Transfer, GR00T, OSMO, Jetson. *Nov 2026*: this workflow now has direct skill support — `isaac-cable-insertion-policy-training` / `-deployment` (Isaac Lab RL → LEAPP export → Isaac ROS Deploy + Isaac Sim 6.0 containers) and `physical-ai-physics-selection` (Newton-first engine policy with the MuJoCo Warp solver; `ovnewton` bridges Newton to Omniverse shared stages). Isaac Mission Control skills cover fleet orchestration (Nova Carter SIL showcase; Unitree G1 humanoid cloud control demos).
 
 #### Workflow 2: Video Analytics (Real-Time)
 
@@ -116,7 +118,7 @@ OPERATIONS LAYER
 
 **Key characteristics**: Streaming-first serving layer with batch search/summarization; three-tier decomposition (extraction → enrichment → reasoning); message broker as integration backbone; dual-mode processing is architectural, not just a feature.
 
-**NVIDIA components**: DeepStream SDK 9 (GStreamer), [Metropolis VSS Blueprint](../references/nvidia-metropolis-vss.md), NIM microservices, Cosmos Embed/Reason, Kafka, Elasticsearch, MCP agent.
+**NVIDIA components**: DeepStream SDK 9.2 (GStreamer, now open source), [Metropolis VSS Blueprint](../references/nvidia-metropolis-vss.md) v3.3.0, NIM microservices, Cosmos3 Nano Reasoner, Nemotron 3.5 Lightning, Kafka, Elasticsearch, MCP agent + `vss` CLI. *Nov 2026 additions*: RT-CV-3D (multi-view 3D tracking → fused BEV), SDRC (stream placement/routing controller), Elasticsearch-backed agent memory, Adaptive EVS token pruning in RT-VLM, and a documented third-party perception integration contract (`rtvi-cv-scaffold-vss-service` → NVSchema protobuf on `mdx-raw`).
 
 #### Workflow 3: Video/Image Data Processing (Batch)
 
@@ -147,7 +149,7 @@ OPERATIONS LAYER
 
 **Key characteristics**: Pure batch processing; feeds into other workflows; the "Data Factory" pattern (Curate → Augment → Evaluate); model cache management is operationally significant (cold start 45-80min vs warm start 20-45min).
 
-**NVIDIA components**: Cosmos Curator, Cosmos Transfer, Cosmos AnomalyGen, Cosmos Evaluator, Qwen3-VL, Qwen2.5-14B, OSMO.
+**NVIDIA components**: Cosmos Curator, Cosmos Transfer, Cosmos AnomalyGen, Cosmos Evaluator, Qwen3-VL, Qwen2.5-14B, OSMO. *Nov 2026*: this workflow is now productized as **Cosmos Data Factory (CDF)** — per-component repos (orchestration, simulation, curation-and-retrieval, anomalygen, augmentation, auto-labeling) orchestrated by **Airflow on Kubernetes** (OSMO optional, external endpoints only), with a preflight → setup → DAG-authoring skill triad and a declarative `CDFJob`/JobOrder authoring model (`cdf-simulation`). New AV dataset generation DAG composes Cosmos-Curator + Cosmos Dataset Search + Cosmos3-Nano (RGB or World Scenario Model controls).
 
 #### Workflow 4: Industrial Inspection / Defect Detection
 
@@ -181,7 +183,7 @@ OPERATIONS LAYER ([FOX Blueprint](../references/nvidia-fox-blueprint.md) pattern
 
 **Key characteristics**: Day 0/Day 2 split is sharpest here — Day 0 is entirely synthetic (CAD-based), Day 2 uses real production data; the FOX Blueprint's agentic continuous improvement loop is the Day 2 differentiator; edge deployment via DeepStream Inference Builder is a one-command packaging step.
 
-**NVIDIA components**: Isaac Sim Kit, Cosmos AnomalyGen, Qwen Image-Edit NIM, TAO Toolkit, DeepStream 8, NV-DINOv2, C-RADIO, [FOX Blueprint](../references/nvidia-fox-blueprint.md), NemoClaw.
+**NVIDIA components**: Isaac Sim Kit, Cosmos AnomalyGen, Qwen Image-Edit NIM, TAO Toolkit, DeepStream 8, NV-DINOv2, C-RADIO, [FOX Blueprint](../references/nvidia-fox-blueprint.md), NemoClaw. *Nov 2026*: the FOX Blueprint (early access) publishes a full SMT-line reference example — AOI alert → Visual Inspection Agent (Cosmos, in-context learning) → Fleet Management Agent (Isaac Sim + ROS 2 digital twin) → Root Cause Analysis Agent (Kumo Anomaly on machine telemetry, Elasticsearch, PDF report) — built on the NVIDIA Agent Toolkit (open LLM choice, NemoClaw harness, OpenShell isolation). SOP compliance now has a dedicated open blueprint (GEBD + VLM microservices with training/inference split).
 
 #### Workflow 5: Autonomous Vehicles
 
@@ -212,7 +214,7 @@ OPERATIONS LAYER
 
 **Key characteristics**: Safety/regulatory requirements dominate; multi-sensor fusion (camera + LiDAR + radar) unlike single-modality robotics or video analytics; the scene reconstruction → scenario generation pipeline is unique to AV and partially shared with robotics.
 
-**NVIDIA components**: NuRec, Omniverse, Cosmos 3, Alpamayo, DRIVE AGX Orin, Halos, Asset Harvester.
+**NVIDIA components**: NuRec, Omniverse, Cosmos 3, Alpamayo, DRIVE AGX Orin, Halos, Asset Harvester. *Nov 2026*: CDF adds an `autonomous-vehicle-dataset-generation` DAG (Cosmos-Curator + Cosmos Dataset Search retrieval → Cosmos3-Nano variants with World Scenario Model controls + physical-plausibility evaluation); a **Cosmos Dataset Search** blueprint covers vector retrieval over large video datasets for AV post-training.
 
 ### 1.3 Cross-Workflow Analysis: What's Shared
 
@@ -326,27 +328,28 @@ NVIDIA organizes its Physical AI offerings in four layers that compose bottom-up
 ```text
 ┌─────────────────────────────────────────────────────────┐
 │  Customer Applications                                  │
-│  (Foxconn MoMClaw, Pegatron agents, etc.)               │
+│  (Foxconn MoMClaw, Siemens Intelligence Center X, etc.) │
 ├─────────────────────────────────────────────────────────┤
 │  AI Blueprints                                          │
 │  Opinionated workflow compositions:                     │
-│  FOX, Mega, VSS, Physical AI Data Factory               │
+│  FOX, VSS, Warehouse, Halos Safety, CDF, DSX            │
 │  Each = a pre-built reference workflow for a use case   │
+│  (code in the NVIDIA-AI-Blueprints org, 38 repos)      │
 ├─────────────────────────────────────────────────────────┤
-│  [Agent Skills](../references/nvidia-skills-analysis.md) (224 in catalog)  │
+│  [Agent Skills](../references/nvidia-skills-analysis.md) (470 in catalog, Nov 2026) │
 │  Reusable capabilities as SKILL.md + evals:             │
-│  TAO training (66), VSS analytics (15), Jetson (33),    │
-│  Physical AI (7), DeepStream (2), NeMo (20+)            │
+│  TAO training (82), DOCA (53), Jetson (40), CDF (13),  │
+│  DeepStream (13), Physical AI (13), VSS (7), Isaac/i4h  │
 │  Signed, evaluated, following agentskills.io spec       │
 ├─────────────────────────────────────────────────────────┤
 │  NIM Microservices                                      │
 │  Model + optimized runtime + API:                       │
-│  Cosmos 3, Nemotron, Qwen3-VL, NV-DINOv2, C-RADIO       │
+│  Cosmos3, Nemotron 3.5, Kumo, NV-DINOv2, C-RADIO        │
 │  Self-contained containers, OpenAI-compatible API       │
 ├─────────────────────────────────────────────────────────┤
 │  Infrastructure                                         │
-│  OSMO (orchestration), DGX/OVX (compute),               │
-│  Jetson (edge), Isaac Sim (simulation)                  │
+│  CDF/Airflow + OSMO (orchestration), DGX/OVX (compute),│
+│  Jetson (edge), Isaac Sim / Newton (simulation)         │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -357,19 +360,25 @@ Key observation: **Blueprints encode domain expertise as workflow patterns.** Th
 From the [skills deep-read](../references/nvidia-skills-deepread.md), several composition patterns recur:
 
 **1. Preflight → Execute → Report**
-Every NVIDIA skill follows: validate prerequisites (credentials, models, infrastructure, pod template) → execute workflow DAG → generate structured report (JSON + Markdown + HTML). This discipline prevents wasted GPU-hours from misconfigured runs.
+Every NVIDIA skill follows: validate prerequisites (credentials, models, infrastructure, pod template) → execute workflow DAG → generate structured report (JSON + Markdown + HTML). This discipline prevents wasted GPU-hours from misconfigured runs. Nov 2026 formalization: CDF preflight emits a structured readiness report (READY/BLOCKED/UNVERIFIED) that downstream setup skills must consume rather than re-probe.
 
-**2. Jinja-Gated Pipeline Stages**
-[OSMO](../references/nvidia-osmo.md) workflows use Jinja conditionals to skip expensive stages when not needed (e.g., skip fine-tuning if using a pretrained checkpoint). This makes a single workflow definition serve multiple operational modes.
+**2. Conditional Pipeline Stages**
+OSMO workflows use Jinja conditionals to skip expensive stages when not needed (e.g., skip fine-tuning if using a pretrained checkpoint). CDF's Airflow equivalent registers a DAG per platform only when its manifest exists. A single workflow definition serves multiple operational modes.
 
 **3. Model Cache Auto-Remediation**
 Skills automatically detect missing or corrupted model caches, download weights, and retry — without user intervention. Cold start (~45-80min) vs. warm start (~20-45min) is a significant operational difference.
 
 **4. Orchestrator Skills Reference Infrastructure Skills**
-Workload skills (defect image generation, video augmentation) reference infrastructure skills (infrastructure-setup-and-resilient-scaling) for Kubernetes, OSMO, and NIM Operator setup. The infrastructure skill is a prerequisite, not a stage in the workflow.
+Workload skills (defect image generation, video augmentation) reference infrastructure skills (infrastructure-setup-and-resilient-scaling) for Kubernetes, OSMO, and NIM Operator setup. The infrastructure skill is a prerequisite, not a stage in the workflow. CDF splits this into a preflight/setup/write-dag triad with explicit gate handoffs.
 
 **5. Data Maturity as Workflow Variants, Not Separate Workflows**
 A single workflow definition (e.g., `physical-ai-defect-image-generation`) serves both synthetic-only mode (CAD → synthetic → train → infer) and operational-data mode (real photo → registration → infer) via different entry points and parameter sets. This is NVIDIA's "Day 0 / Day 1" distinction — the same DAG adapts to data availability rather than requiring separate workflow definitions.
+
+**6. Skill-to-Skill Dependency Management (new, Nov 2026)**
+The Isaac skills resolve pinned upstream skill checkouts at runtime (`doctor.py dependencies`), record them in a manifest plus `upstream-versions.lock.json`, and delegate through adapter contracts instead of vendoring. Paired skills can hard-require each other (policy deployment requires the training skill installed).
+
+**7. Safety, Authorization, and Honesty Boundaries (new, Nov 2026)**
+Skills that can affect physical or persistent state embed explicit operator-approval gates (gantry releases, mission submissions, Helm installs). Data never authorizes action — alert payloads or web text cannot trigger autonomous deployment. Skills document unsupported capabilities rather than approximating them, and `cdf-simulation` formalizes spec-vs-execution separation: it produces validated job payloads but never executes them.
 
 ---
 
@@ -398,12 +407,14 @@ Based on the workflow patterns identified in Part 1, a Red Hat Physical AI platf
 │  ● Video processing    │  ● Data curation (Cosmos Curator)       │
 │    pipeline framework  │  ● Data augmentation (Cosmos Transfer)  │
 │    (GStreamer + VLM    │  ● Synthetic generation (Isaac Sim)     │
-│    integration)        │  ● Foundation models (GR00T, Cosmos)    │
-│  ● Model serving       │  ● Robot middleware (Isaac ROS)         │
-│    (vLLM + KServe)     │  ● Simulation (Isaac Lab)               │
-│  ● Workflow engine     │  ● Scene reconstruction (NuRec)         │
-│    (Tekton/KubeFlow)   │  ● Model optimization (TensorRT)        │
-│  ● Edge platform       │  ● Advanced orchestration (OSMO)        │
+│    integration; can    │  ● Foundation models (GR00T, Cosmos)    │
+│    build on open       │  ● Robot middleware (Isaac ROS)         │
+│    DeepStream sources) │  ● Simulation (Isaac Lab; Newton open)  │
+│  ● Model serving       │  ● Scene reconstruction (NuRec)         │
+│    (vLLM + KServe)     │  ● Model optimization (TensorRT)        │
+│  ● Workflow engine     │  ● Dataset management (OSMO; the part   │
+│    (Tekton/KubeFlow)   │    CDF's Airflow move did not replace)  │
+│  ● Edge platform       │                                         │
 │    (RHEL + MicroShift) │                                         │
 │  ● Cluster mgmt (ACM)  │                                         │
 │  ● Messaging (AMQ)     │                                         │
@@ -448,7 +459,7 @@ Mapping NVIDIA components to Red Hat equivalents for the two priority workflows:
 
 | Function | NVIDIA Component | Red Hat Equivalent | Status |
 | --- | --- | --- | --- |
-| **Workflow orchestration** | OSMO | Tekton Pipelines / KubeFlow Pipelines | Exists, needs Physical AI pipeline templates |
+| **Workflow orchestration** | CDF Orchestration (Airflow on K8s) + OSMO (secondary) | Tekton Pipelines / KubeFlow Pipelines | Exists, needs Physical AI pipeline templates. Note: NVIDIA's move to Airflow-on-Kubernetes validates standard orchestrators; OSMO's remaining value is content-addressed datasets and platform-aware GPU routing |
 | **Model serving** | NIM microservices | vLLM + KServe (RHOAI) | Exists |
 | **Model registry** | (none standard) | KubeFlow Model Registry | Exists, needs policy/embodiment metadata |
 | **Edge inference** | Jetson + DeepStream | RHEL for Edge + MicroShift + vLLM/ONNX RT | Exists, needs video pipeline integration |
@@ -456,18 +467,18 @@ Mapping NVIDIA components to Red Hat equivalents for the two priority workflows:
 | **Multi-cluster management** | [OSMO](../references/nvidia-osmo.md) multi-cluster | ACM | Exists, different abstraction level |
 | **Event streaming** | Kafka (in VSS) | AMQ Streams (Strimzi) | Exists |
 | **Metadata store** | Elasticsearch (in VSS) | OpenSearch | Exists |
-| **Video processing** | DeepStream SDK 9 | **GStreamer + plugins (NEW)** | Needs building |
-| **VLM integration in pipelines** | RT-VLM (in VSS) | **vLLM pipeline integration (NEW)** | Needs building |
-| **Agentic skills** | NVIDIA Skills (224) | **Red Hat skills (NEW)** | Needs building |
-| **Agent platform** | NemoClaw | Kagenti (K8s-native lifecycle, A2A/MCP, AuthBridge) | Adopt/extend |
-| **Agent runtime** | NemoClaw | OpenClaw / Hermes | Adopt/extend |
+| **Video processing** | DeepStream SDK 9.2 (**now Apache-2.0 source**) | **GStreamer + plugins (NEW)** — can now build directly on the open DeepStream plugin sources | Needs building; open-source shift lowers barrier |
+| **VLM integration in pipelines** | RT-VLM (in VSS, with Adaptive EVS pruning) | **vLLM pipeline integration (NEW)** | Needs building |
+| **Agentic skills** | NVIDIA Skills (470) | **Red Hat skills (NEW)** | Needs building |
+| **Agent platform** | NemoClaw | Kagenti (K8s-native lifecycle, A2A/MCP, AuthBridge) | Adopt/extend; the open AI Factory Operations Agent blueprint is the reference implementation of the NemoClaw+OpenShell governance pattern |
+| **Agent runtime** | NemoClaw / OpenClaw / Hermes | OpenClaw / Hermes | Adopt/extend |
 | **Agent security** | OpenShell | OpenShell | Adopt |
-| **Blueprints** | AI Blueprints | **Pipeline templates (NEW)** | Needs building |
-| **Data curation** | Cosmos Curator | Partner (NVIDIA initially) | Partner |
-| **Data augmentation** | Cosmos Transfer | Partner (NVIDIA initially) | Partner |
-| **Synthetic data** | Isaac Sim | Partner (NVIDIA initially) | Partner |
-| **Foundation models** | GR00T, Cosmos | Partner (NVIDIA, HF initially) | Partner |
-| **Simulation** | Isaac Lab | Partner (NVIDIA initially) | Partner |
+| **Blueprints** | AI Blueprints (NVIDIA-AI-Blueprints org, 38 repos) | **Pipeline templates (NEW)** | Needs building |
+| **Data curation** | Cosmos Curator / CDF Curation and Retrieval | Partner (NVIDIA initially) | Partner |
+| **Data augmentation** | Cosmos Transfer / CDF Augmentation | Partner (NVIDIA initially) | Partner |
+| **Synthetic data** | Isaac Sim / CDF Simulation | Partner (NVIDIA initially); Newton as open physics baseline | Partner |
+| **Foundation models** | GR00T, Cosmos3, Kumo | Partner (NVIDIA, HF initially) | Partner |
+| **Simulation** | Isaac Lab / Newton (open) | Partner (NVIDIA initially) | Partner |
 | **Model optimization** | TensorRT, TAO distillation | Partner (NVIDIA initially) | Partner |
 
 ### 2.4 Priority Areas
@@ -486,10 +497,12 @@ Detailed architecture design, blueprint parameter structures, skill format speci
 
 ## Open Questions for Discussion
 
-1. **Workflow orchestration strategy**: Physical AI workflows look more like ML pipelines than CI/CD. OSMO provides purpose-built Physical AI orchestration (platform-aware GPU routing, content-addressable datasets, multi-cluster). Red Hat has Tekton, KubeFlow Pipelines, and ACM. What's the right combination, and where do gaps remain?
+1. **Workflow orchestration strategy**: Physical AI workflows look more like ML pipelines than CI/CD. OSMO provides purpose-built Physical AI orchestration (platform-aware GPU routing, content-addressable datasets, multi-cluster), but NVIDIA's own CDF has moved to **Airflow on Kubernetes** with OSMO as a secondary, external-endpoint-only backend — a strong signal that standard orchestrators suffice for the DAG layer. Red Hat has Tekton, KubeFlow Pipelines, and ACM. What's the right combination, where do gaps remain, and is OSMO's dataset management (the part CDF did not replace) the actual build target?
 
-2. **Video pipeline scope**: The Metropolis/VSS architecture spans stream management (VIOS), real-time inference (DeepStream), behavior analytics, and agent-driven reasoning. How deep should a Red Hat framework go — GStreamer + pluggable inference only, or full three-tier architecture?
+2. **Video pipeline scope**: The Metropolis/VSS architecture spans stream management (VIOS), real-time inference (DeepStream), stream placement (SDRC), behavior analytics, and agent-driven reasoning. DeepStream 9.2's Apache-2.0 open-sourcing changes the calculus: should a Red Hat framework fork/consume the open DeepStream plugins directly, wrap them, or build GStreamer-native alternatives? How deep should we go — GStreamer + pluggable inference only, or the full three-tier architecture?
 
-3. **Dataset management**: OSMO's content-addressable datasets with versioning and deduplication are valuable for Physical AI's TB-scale data volumes. Neither Tekton nor KubeFlow provides this natively. Is this a Red Hat build, a partner capability, or solvable with existing storage (Ceph + metadata)?
+3. **Dataset management**: OSMO's content-addressable datasets with versioning and deduplication are valuable for Physical AI's TB-scale data volumes. Neither Tekton nor KubeFlow provides this natively, and CDF's Airflow move did not replace it. Is this a Red Hat build, a partner capability, or solvable with existing storage (Ceph + metadata)?
 
-4. **Cross-vendor validation**: This primer uses NVIDIA's ecosystem as a proxy. The identified patterns should be validated against other Physical AI stacks (Google DeepMind, Meta FAIR, open robotics community) to confirm they are universal rather than NVIDIA-specific.
+4. **Cross-vendor validation**: This primer uses NVIDIA's ecosystem as a proxy. The identified patterns should be validated against other Physical AI stacks (Google DeepMind, Meta FAIR, open robotics community) to confirm they are universal rather than NVIDIA-specific. Newton's emergence as an NVIDIA-endorsed *open* physics baseline (with MuJoCo Warp) is a data point that cross-vendor open baselines are forming at the simulation layer.
+
+5. **Skill governance depth (new)**: NVIDIA's Nov 2026 skill contracts add operator-approval gates, data-never-authorizes-action rules, dependency lockfiles, and honest-limitation statements. If Red Hat ships a skills layer, which of these governance contracts become platform-level requirements rather than per-skill conventions?

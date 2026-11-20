@@ -1,7 +1,20 @@
 # NVIDIA Metropolis & VSS Blueprint — Architecture Deep-Dive
 
-**Date**: 2026-06-25
+**Date**: 2026-11-19 (refresh of 2026-06-25 analysis; covers VSS 3.3.0)
+**Source**: [NVIDIA-AI-Blueprints/video-search-and-summarization](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization) (default branch `develop`; 2,000+ stars)
 **Purpose**: Understand the complete video analytics pipeline architecture — microservice decomposition, data flows, streaming vs batch, agent integration.
+
+---
+
+## Refresh Summary (Nov 2026)
+
+- The repo moved from `NVIDIA/metropolis-vss` to the **NVIDIA-AI-Blueprints** org; releases since June: **v3.2.1** (Jul 23) and **v3.3.0** (Oct 21). Development is very active (~2,300 commits since June)
+- **VSS 3.3.0 highlights**: `vss-build-vision-ai` unified build skill; skills reorganized into `deployment/`, `operations/`, `tools/`, `benchmarking/`; **Adaptive EVS** token pruning in RT-VLM (content-dependent similarity pruning, per-stream video sessions, token-budgeted clip packing); the **`vss` CLI** as the supported operations interface; Elasticsearch-backed **agent memory** with bounded introspection; docs built with Fern + GitHub Actions
+- **New services**: `rt-cv-3d` (RT-DETR + Multi-View 3D Tracking → fused BEV output), **SDRC** (Sensor Distribution and Routing Controller — stream placement and traffic routing), configurators (`vss-configurator`, `vss-rt-config-adaptor`)
+- **Models updated**: Cosmos3 Nano Reasoner + Nemotron 3.5 Lightning 30B A3B (replacing Cosmos Reason 1/2 + Qwen3-VL era defaults)
+- **Profiles**: developer profiles `base`, `alerts` (modes `2d_vlm` / `2d_cv`), `lvs`, `search`; **`warehouse` is the only supported industry profile** (smart-city retired as a supported industry Foundation)
+- **DeepStream 9.2 is now an open-source monorepo** (sources Apache-2.0, [NVIDIA/DeepStream](https://github.com/NVIDIA/DeepStream)) — CUDA 13.2, TensorRT 10.16; consolidates the former NVIDIA-AI-IOT repos
+- Hardware matrix now includes DGX Station GB300, DGX Spark, IGX Thor (T5000/T7000), Jetson AGX Thor, Jetson Orin (JetPack 7.2.x); Brev Launchable for 2× RTX PRO 6000 SE on AWS
 
 ---
 
@@ -11,13 +24,14 @@
 
 | Microservice | Technology | Purpose | Outputs |
 |---|---|---|---|
-| **RT-CV** | DeepStream SDK 9 + TensorRT/Triton | Object detection, classification, multi-object tracking | Detection metadata (bboxes, tracking IDs, confidences) → message broker |
-| **RT-Embedding** | Cosmos-Embed1 models | Semantic embeddings from video/images/RTSP | Vector embeddings → message broker |
-| **RT-VLM** | Cosmos Reason 1/2, Qwen3-VL | Natural language captions, incident detection | Text captions, incident alerts → message broker |
+| **RT-CV** | DeepStream SDK 9.2 + TensorRT/Triton | Object detection, classification, multi-object tracking | Detection metadata (bboxes, tracking IDs, confidences) → message broker |
+| **RT-CV-3D** (new in 3.x) | RT-DETR + Multi-View 3D Tracking (MV3DT) | Multi-camera fused bird's-eye-view 3D detection/tracking | BEV detections → `mdx-bev` topic |
+| **RT-Embedding** | Cosmos-Embed models | Semantic embeddings from video/images/RTSP | Vector embeddings → message broker |
+| **RT-VLM** | Cosmos3 Nano Reasoner (+ Adaptive EVS token pruning) | Natural language captions, incident detection | Text captions, incident alerts → message broker |
 
-Detection models in RT-CV: RT-DETR (warehouse/smart city), Grounding DINO, Mask-Grounding-DINO, Sparse4D (3D multi-camera).
+Detection models in RT-CV: RT-DETR (warehouse/smart city), Grounding DINO, Mask-Grounding-DINO, Sparse4D (3D multi-camera), plus customer models via the `rtvi-cv-scaffold-vss-service` contract (YOLO26 reference).
 
-All three use "streaming batched inference" — GPU batches across concurrent camera streams.
+All RT services use "streaming batched inference" — GPU batches across concurrent camera streams.
 
 ### Tier 2: Downstream Analytics (Enrichment)
 
@@ -38,7 +52,9 @@ Agent orchestrates vision tools via **Model Context Protocol (MCP)**:
 - Clip/snapshot retrieval
 - Report generation
 
-Agent harnesses: Claude Code, OpenAI Codex, NemoClaw/OpenClaw.
+Agent harnesses: NemoClaw (host-side, default in the build skill), OpenClaw, Hermes; the repo ships `.openclaw/` and `.hermes/` self-contained harness packages. Operations go through the **`vss` CLI** (command groups: `vios`, `vlm`, `summarize`, `search`, `memory`, `analytics`) — skills drive the CLI rather than constructing REST endpoints.
+
+**Agent memory (3.3.0)**: `vss configure memory` enables Elasticsearch-backed structured jobs and records (`vss memory get/query/events`); bounded introspection answers from stored records first with at most three grounded VLM follow-ups; `vss-ask-video` checks hot conversation context → Markdown memory → structured memory → introspection before running a VLM on an exact window.
 
 ---
 
@@ -46,19 +62,19 @@ Agent harnesses: Claude Code, OpenAI Codex, NemoClaw/OpenClaw.
 
 ```text
 Cameras/NVRs/Files
-        │ RTSP
+        │ RTSP / ONVIF / Milestone VMS
         ▼
 ┌────────────────┐
-│ VIOS (Video    │  NVStreamer + 6 REST APIs
+│ VIOS (Video    │  NVStreamer + REST APIs
 │ IO & Storage)  │  (sensor, live, replay, record, proxy, storage mgmt)
 └────────┬───────┘
          │ RTSP
    ┌─────┼─────┐
    ▼     ▼     ▼
-RT-CV  RT-VLM  RT-Embedding
+RT-CV  RT-VLM  RT-Embedding     (+ RT-CV-3D for multi-view BEV)
    │     │     │
    └─────┼─────┘
-         │ Metadata streams
+         │ Metadata streams (NVSchema protobuf)
          ▼
 ┌───────────────────┐
 │ Message Broker    │  Kafka (KRaft, no ZK) or Redis Streams
@@ -74,11 +90,13 @@ Analytics Verif.  (Protobuf decode)
    Elasticsearch
            │
            ▼
-   VSS Agent (MCP + REST)
+   VSS Agent (MCP + vss CLI + agent memory)
            │
            ▼
    UI / Reports / External
 ```
+
+**SDRC (new)** — the Sensor Distribution and Routing Controller assigns live streams to backend workers and keeps routing stable and recoverable; it makes explicit the stream-placement layer that was implicit in earlier versions.
 
 ---
 
@@ -164,10 +182,12 @@ NvDsBatchMeta (root)
 
 Hierarchical compose structure with developer profiles and industry profiles:
 
-**Developer Profiles**: base, lvs (video summarization), search, alerts
-**Industry Profiles**: warehouse-operations (2D/3D/MV3DT), smart-city
+**Developer Profiles**: base, lvs (video summarization), search, alerts (modes: `2d_vlm` real-time alerting, `2d_cv` alert verification)
+**Industry Profiles**: warehouse (2D RT-DETR or 3D MV3DT variants; **the only supported industry profile** — smart-city is no longer a supported Foundation)
 
-**Infrastructure stack**: Kafka (KRaft), Redis, Elasticsearch 9.3, Kibana, Logstash, Phoenix (ML observability), HAProxy
+Composable via the `vss-build-vision-ai` skill as stock profiles or **delta overlays** on a profile Foundation; build artifacts land in `_builds/<name>/`.
+
+**Infrastructure stack**: Kafka (KRaft), Redis, Elasticsearch 9.3, Kibana, Logstash (with custom Redis Streams input plugin), Phoenix (ML observability), HAProxy
 
 ### Kubernetes/Helm
 
@@ -177,8 +197,10 @@ Hierarchical compose structure with developer profiles and industry profiles:
 
 ### Hardware Platforms
 
-**Datacenter**: H100, A100, L40S, RTX Pro 6000
-**Edge**: DGX Spark, IGX Thor, AGX Thor, Jetson Orin
+**Datacenter**: H100, A100, L40S, RTX PRO 6000 SE (Brev Launchable reference: 2× RTX PRO 6000 SE on AWS), DGX Station GB300
+**Edge**: DGX Spark, IGX Thor (T5000/T7000), Jetson AGX Thor, Jetson Orin (JetPack 7.2.x)
+
+Supported hosts: Ubuntu 24.04 (x86), DGX OS 7.6 (GB300), DGX OS 7.5 (Spark), IGX-SW 2.0, JetPack 7.2. Edge model recipes and unified-memory budgeting for Spark/Thor are documented in the build skill.
 
 ---
 
@@ -195,12 +217,15 @@ DeepStream batching: `nvstreammux` batches multiple streams into single GPU batc
 
 ## Customization Mechanisms
 
-1. **Model swapping**: VLM/LLM via env vars (`VLM_ENDPOINT_URL`, `LLM_ENDPOINT_URL`); detection models via ONNX path in config
-2. **Fine-tuning**: TAO Toolkit for RT-DETR, Sparse4D on custom datasets
-3. **Behavior rules**: YAML/JSON config for tripwire, ROI, proximity, zones
-4. **Custom DeepStream plugins**: Template interfaces for video processing, tracking, messaging
-5. **Agent skills**: agentskills.io spec for adding domain-specific capabilities
-6. **Developer/industry profiles**: Pre-configured microservice bundles
+1. **Model swapping**: VLM/LLM via env vars (`VLM_ENDPOINT_URL`, `LLM_ENDPOINT_URL`) or the `rtvi-vlm-customize-model` / `rtvi-cv-customize-model` skills; detection models via ONNX path in config
+2. **Custom perception services**: the `rtvi-cv-scaffold-vss-service` skill scaffolds a standalone DeepStream microservice (YOLO26 reference) that publishes NVSchema protobuf to `mdx-raw` and drops into Search/Alerts compose profiles — the documented third-party integration contract
+3. **Fine-tuning**: TAO Toolkit for RT-DETR, Sparse4D on custom datasets; SOP-compliance VLM fine-tuning via [sop-monitoring-blueprints](https://github.com/NVIDIA/sop-monitoring-blueprints)
+4. **Behavior rules**: YAML/JSON config for tripwire, ROI, proximity, zones
+5. **Custom DeepStream plugins**: Template interfaces for video processing, tracking, messaging
+6. **Agent skills**: agentskills.io spec; operations via the `vss` CLI; harness choices NemoClaw/OpenClaw/Hermes
+7. **Developer/industry profiles**: Pre-configured microservice bundles, composable as delta overlays
+
+Evaluation support: `libs/analytics/spatialai-data-utils` (SDU) ships detection (mAP) and tracking (HOTA, CLEAR, identity, count) evaluators plus calibration/BEV geometry utilities.
 
 ---
 
@@ -214,9 +239,9 @@ The RT feature extraction → analytics enrichment → agentic reasoning decompo
 
 Kafka/Redis with well-defined topic taxonomy is the glue. This is standard infrastructure Red Hat already supports (AMQ Streams / Strimzi).
 
-### 3. DeepStream is GStreamer + NVIDIA plugins
+### 3. DeepStream is GStreamer + NVIDIA plugins — and now open source
 
-The core pipeline is GStreamer. The NVIDIA value-add is hardware-accelerated plugins (NVDEC, nvinfer, nvtracker). A vendor-agnostic alternative would use GStreamer with open-source or partner inference plugins.
+The core pipeline is GStreamer. The NVIDIA value-add is hardware-accelerated plugins (NVDEC, nvinfer, nvtracker). **Since DeepStream 9.2 the sources are Apache-2.0 in a public monorepo** ([NVIDIA/DeepStream](https://github.com/NVIDIA/DeepStream)), consolidating the former NVIDIA-AI-IOT repos, with GitHub-released packages and GHCR images. This materially changes the partner calculus: a Red Hat GStreamer stack can consume and extend the open plugins directly rather than treating DeepStream as a closed black box.
 
 ### 4. VIOS is the Missing Piece
 

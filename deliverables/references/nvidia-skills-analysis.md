@@ -1,6 +1,6 @@
 # NVIDIA Skills Repo Analysis
 
-**Date**: 2026-06-25
+**Date**: 2026-11-19 (refresh of 2026-06-25 analysis)
 **Source**: https://github.com/NVIDIA/skills
 **Purpose**: Component-up analysis of NVIDIA's agentic skill catalog to identify reusable workflow building blocks for Physical AI platform design.
 
@@ -8,239 +8,219 @@
 
 ## Overview
 
-- **224 skills** across **33 products**, Apache 2.0 / CC BY 4.0 licensed
+- **470 skills** across **68 products** (up from 224 skills / 33 products in June 2026), Apache 2.0 / CC BY 4.0 licensed
 - Skills are **agentic instruction sets** (SKILL.md + references + evals), not code libraries
-- Every skill is cryptographically signed (OMS) and has evaluation benchmarks
+- Every skill is cryptographically signed and has evaluation benchmarks; the program is now branded **NVIDIA Verified Agent Skills** (see the [capability governance blog](https://developer.nvidia.com/blog/nvidia-verified-agent-skills-provide-capability-governance-for-ai-agents/))
 - Follows the agentskills.io specification for portability across agent runtimes
+
+### Catalog Mechanics (new since June)
+
+- The repo is now explicitly a **catalog and mirror**: skills are maintained in their respective product repos and synced daily via an automated pipeline (per-product source repos are listed in the README help table)
+- Distribution moved to the [`skills` CLI](https://github.com/vercel-labs/skills) (v1.5.16+): `npx skills add nvidia/skills --skill <name>`, with agent targets for Claude Code, Codex, Cursor, Kiro, and Snowflake Cortex; `npx skills update` handles revision/merge tracking
+- Official docs at [docs.nvidia.com/skills](https://docs.nvidia.com/skills)
+- `nvidia-skill-finder` skill provides catalog search/discovery from inside an agent
+- Commit cadence is roughly daily (600+ commits since June), dominated by per-product sync jobs — the catalog is a live aggregation, not a curated snapshot
 
 ## Skill Families by Product
 
-### Physical AI (7 skills) — The core
+### Physical AI (13 skills) — The core
 
 | Skill | What It Does |
 |---|---|
-| `physical-ai-defect-image-generation` | Orchestrates defect image generation with Cosmos AnomalyGen for AOI (PCBA, metal, glass) |
-| `physical-ai-video-data-augmentation` | Video data augmentation pipelines |
-| `physical-ai-neural-reconstruction` | Neural reconstruction workflows |
-| `physical-ai-infrastructure-setup-and-resilient-scaling` | Infrastructure setup and GPU scaling |
+| `physical-ai-defect-image-generation` | Orchestrates defect image generation with Cosmos AnomalyGen for AOI (PCBA, metal, glass) — OSMO-based |
+| `physical-ai-video-data-augmentation` | Video data augmentation pipelines — OSMO-based |
+| `physical-ai-neural-reconstruction` | Neural reconstruction workflows (NuRec) |
+| `physical-ai-infrastructure-setup-and-resilient-scaling` | Kubernetes, OSMO, NIM Operator, NVCF setup |
+| `physical-ai-physics-selection` | **New**: physics engine selection (Newton, PhysX, MuJoCo/MJX, Bullet, VSim, Genesis, Drake) with a Newton-first default policy |
+| `isaac-cable-insertion-policy-training` | **New**: Isaac Lab RL policy training for DisplayPort insertion (standalone package, uv-managed) |
+| `isaac-cable-insertion-policy-deployment` | **New**: LEAPP export → Isaac ROS Deploy + Isaac Sim 6.0 containers |
+| `isaac-humanoid-cloud-control` | **New**: Unitree G1 cloud-navigation demos in Isaac Sim via Isaac ROS 4.6 + Mission Control |
+| `isaac-mission-control-showcase` | **New**: end-to-end Mission Control fleet orchestration showcase (Nova Carter SIL) |
 | `omniverse-cad-to-simready` | CAD/source-asset to SimReady USD pipeline |
+| `omniverse-content-services` | **New**: USD content collaboration/access router (ovstorage, ovpackage, ovlive, usd-content-workspace, usd-caches experts) |
 | `omniverse-realtime-viewer` | Realtime USD viewer |
 | `omniverse-usd-performance-tuning` | USD performance optimization |
 
-**Key observation**: The "Physical AI" label covers a narrow slice. Most Physical AI workflows are assembled from skills in other families (TAO, VSS, Jetson, NeMo).
+**Key observation (updated)**: the June gap analysis noted missing robotics-training, simulation-orchestration, and physics-selection skills. All three are now partially closed: Isaac Lab policy training/deployment skills exist (cable-insertion is the reference task), Cosmos Data Factory covers simulation/synthetic-data orchestration, and `physical-ai-physics-selection` codifies engine choice. The "Physical AI" label still covers a narrow slice — full workflows compose across TAO, CDF, DeepStream, VSS, Jetson, and Isaac families.
 
-### TAO Toolkit (66 skills) — Vision model training workhorse
+### Cosmos Data Factory — CDF (13 skills) — New family, replaces PAIDF branding
 
-**Analysis & Gap Detection (4):**
+The Physical AI Data Factory (PAIDF) has been productized as **Cosmos Data Factory (CDF)** with one repo per component ([cdf-orchestration](https://github.com/NVIDIA/cdf-orchestration), cdf-simulation, cdf-curation-and-retrieval, cdf-anomalygen, cdf-augmentation, cdf-auto-labeling).
 
-- `tao-analyze-changenet-rca` — Root cause analysis for visual change detection
-- `tao-analyze-gaps-visual-changenet` — Gap analysis for visual change networks
-- `tao-analyze-gaps-vlm-bcq` — Gap analysis for VLM-based quality control
-- `tao-mine-aoi-images` — Mine images for automated optical inspection
+- **Orchestration (8)**: `cdf-orchestration-preflight` / `-setup` / `-write-dag`, plus workflow skills `cdf-defect-image-generation`, `cdf-video-data-augmentation`, `cdf-event-video-generation`, `cdf-image-attribute-augmentation`, `cdf-autonomous-vehicle-dataset-generation`
+- **Components (5)**: `cdf-anomalygen`, `cdf-augmentation`, `cdf-auto-labeling`, `cdf-curation-and-retrieval`, `cdf-simulation`
 
-**Data Generation & Preparation (6):**
+**Architectural shift**: CDF Orchestration is **Airflow on Kubernetes** (DAGs and plugins baked into the controller image; can deploy GPU inference services and batch tasks in-cluster). **OSMO is now a secondary backend** — supported only for DAGs that ship an OSMO manifest, and OSMO runs accept external model endpoints only (empty `components.endpoints` in manifests). This is a move from OSMO-first to standard-Airflow-first orchestration.
 
-- `tao-convert-dataset-format` — Dataset format conversion
-- `tao-generate-image-grounding` — Image grounding data generation
-- `tao-generate-referring-expressions` — Referring expression generation
-- `tao-generate-video-reasoning-annotations` — Video reasoning annotation
-- `tao-route-visual-changenet-samples` — Route samples for visual change detection
-- `tao-validate-dataset-format` — Dataset format validation
+New workflow of note: `cdf-autonomous-vehicle-dataset-generation` — driving-clip retrieval via Cosmos-Curator + Cosmos Dataset Search, then Cosmos3-Nano variant generation (RGB or World Scenario Model controls) with physical-plausibility evaluation.
 
-**Model Fine-tuning (5):**
+### TAO Toolkit (82 skills) — Vision model training workhorse
 
-- `tao-finetune-clip` — CLIP fine-tuning
-- `tao-finetune-cosmos-embed` — Cosmos embedding fine-tuning
-- `tao-finetune-cosmos-reason` — Cosmos reasoning fine-tuning
-- `tao-finetune-huggingface-model` — HuggingFace model fine-tuning
-- `tao-port-huggingface-model` — Port HuggingFace models to TAO
+Grew from 66 to 82 skills. Notable additions:
 
-**AutoML & Workflows (3):**
+- **New model coverage**: DINOv3 (`tao-train-dinov3`, `tao-run-dinov3-ssl-deft`), Foundation/Stereo (`foundation-stereo`, `fast-foundation-stereo`), CoDETR, OCDNet, video-CLIP fine-tuning
+- **New fine-tuning targets**: `tao-finetune-anomalygennext` (AnomalyGen-Next), `tao-finetune-kumo-anomaly` / `tao-finetune-kumo-forecast` (Kumo time-series/anomaly models — new NVIDIA acquisition), `paidf-cosmos-predict`
+- **New DEFT variants**: `tao-run-deft-object-detection`, `tao-run-deft-od-aoi`, `tao-run-deft-pas`, `tao-run-deft-cr-its-mining`, `tao-run-deft-aoi-cosmos3`
+- **Expanded mining/analysis**: `tao-mine-od-images`, `tao-mine-nearest-neighbors`, `tao-analyze-detection-kpi`, `tao-analyze-gaps-od-map`, `tao-generate-od-defects`, `tao-generate-anomalies`, `tao-generate-image-embeddings`
+- **Platform additions**: `tao-setup`, `tao-list-capabilities`, `tao-artifacts`, `tao-data-io`, `tao-run-on-virtualenv`, `tao-token-efficient-execution`, `tao-validate-recipe-transfer`
 
-- `tao-run-automl` — AutoML pipeline
-- `tao-run-automl-deft-pipeline` — Automated defect detection pipeline
-- `tao-run-deft-aoi` — Defect detection for AOI
+### Video Search & Summarization — VSS (7 skills) — restructured
 
-**Training — Vision Models (35):**
-Covers: action recognition, BEVFusion, CenterPose, Deformable DETR, Depth Anything v2, DINO, stereo vision, Grounding DINO, image classification, MAE, auto-labeling, Mask2Former, metric learning, NVDINOv2, panoptix3D, OCR (detect+recognize), OneFormer, optical inspection, PointPillars, pose classification, ReID, RT-DETR, SegFormer, Sparse4D, Visual ChangeNet.
+The 15 June-era deploy/manage skills were consolidated into a build + operate split for **VSS 3.3.0** (signed release published Nov 17):
 
-**Platform & Infrastructure (9):**
-Run-on targets: Brev, Kubernetes, Lepton, local Docker, SLURM. Plus GPU host setup and workflow launch.
+- **Build**: `vss-build-vision-ai` — composes and deploys stock developer profiles (`base`, `alerts`, `lvs`, `search`) or the `warehouse` industry profile, or minimal delta overlays on a profile "Foundation"
+- **Operate**: `vss-ask-video`, `vss-search-archive`, `vss-summarize-video`, `vss-generate-video-report`, `vss-generate-video-report-rag`, `vss-query-analytics`
 
-**Inference (1):**
+Operations skills drive the new **`vss` CLI** rather than constructing REST endpoints.
 
-- `tao-run-inference-service`
+### DeepStream (13 skills) — agentic SDK development
 
-### Video Search & Summarization — VSS (15 skills)
+Grew from 2 to 13 skills, matching the DeepStream SDK's move to an open-source monorepo:
 
-**Deployment (5):**
+- `deepstream-dev`, `deepstream-generate-pipeline` (interactive gst-launch builder, BM25 retrieval over 270+ verified pipelines), `deepstream-profile-pipeline` (Nsight Systems), `deepstream-import-vision-model`, `deepstream-run-mv3dt` (multi-view 3D tracking reference app), `deepstream-sop` (SOP compliance microservice)
+- **AMC camera calibration (4)**: `amc-setup-calibration-stack`, `amc-run-sample-calibration`, `amc-run-video-calibration`, `amc-run-rtsp-calibration`
+- **RTVI/VSS integration (3)**: `rtvi-cv-customize-model`, `rtvi-vlm-customize-model`, `rtvi-cv-scaffold-vss-service` (scaffold a custom perception microservice publishing to the VSS `mdx-raw` Kafka topic; YOLO26 reference). Note: this scaffold skill is NVIDIA-proprietary licensed, unlike the rest of the catalog.
 
-- Dense captioning, 2D detection+tracking, 3D detection+tracking, profile deployment, video embedding
+The DeepStream repo itself ships three additional skills not in the catalog: `deepstream-setup-on-wsl`, `inference-builder`, `deepstream-eval-and-finetune`.
 
-**Analysis & Search (5):**
+### Jetson BSP (26 skills) + Jetson Device (14 skills) — Edge deployment
 
-- Ask video (VQA), video calibration, video report generation, analytics queries, archive search
+**BSP**: Download, init, flash, build, promote, validate images. Customize camera, clocks, fan, networking, PCIe, pinmux, USB, nvpmodel, uPHY, MGBE. Derive carrier board support, generate KB articles.
 
-**Management (5):**
+**Device**: Diagnostics, headless mode, inference memory tuning, LLM benchmarking/serving, memory audit/optimization, packaging, speculative decoding, plus a new **video sub-family** (`jetson-video-benchmark`, `-capability`, `-pipeline`, `-recipe`, `-setup`).
 
-- Alerts, video I/O storage, behavior analytics setup, video analytics API setup, video summarization
+### Isaac for Healthcare — i4h (14 skills) — New vertical
 
-### Jetson BSP (24 skills) + Jetson Device (9 skills) — Edge deployment
+Agentic skills for interventional healthcare robotics: workflow authoring, scene editing, teleop data collection, dataset replay/mimic/annotate/convert, fine-tuning, RL training, validation, end-to-end runs, and LeRobot visualization. Source: [isaac-for-healthcare/i4h-workflows](https://github.com/isaac-for-healthcare/i4h-workflows).
 
-**BSP**: Download, init, flash, build, promote, validate images. Customize camera, clocks, fan, networking, PCIe, pinmux, USB. Derive carrier board support.
+### Physics & Simulation (new families)
 
-**Device**: Diagnostics, headless mode, inference memory tuning, LLM benchmarking, LLM serving, memory audit, packaging, speculative decoding.
+- **Newton (2) + ovnewton (1)**: setup/debug/optimize Newton physics simulations; `ovnewton-usage` connects Newton to Omniverse stages. Newton (with the MuJoCo Warp solver) is now NVIDIA's recommended default for new robot-learning workflows
+- **Warp (3)**: kernel evaluation, compile-time optimization, gradient debugging
+- **PhysicsNeMo (2)**, **FoundationPose (2)**: physics-ML and 6D pose perception pipelines
 
-### NeMo MBridge (20 skills) — Large-scale training optimization
+### Holoscan (8) + HoloHub (2) + Sensor Bridge (7) — Streaming sensor processing
 
-13 performance optimization skills covering: activation recompute, CPU offloading, CUDA graphs, expert parallelism, context parallelism, FSDP, memory tuning, MoE communication overlap, MoE dispatcher, MoE hardware configs, MoE long context, MoE optimization workflows, MoE VLM training, parallelism strategies, sequence packing, TP/DP communication overlap.
+Holoscan: install paths plus new `holoscan-app-debug-build-run` and `holoscan-module-lifecycle`. Sensor Bridge: expanded from 4 to 7 with FPGA IP-core skills (`hsb-ip-def`, `-packetizer`, `-create-top`).
 
-Plus: multi-node SLURM, recipe recommender, resiliency, bridge training.
+### Medical AI (15 skills)
 
-### Medical AI (12 skills)
+DICOM handling (3), medical image generation (5), segmentation & reasoning (7 — now including CTMR and VAE fine-tuning, plus `medtech-model-evidence-export`).
 
-DICOM handling (3), medical image generation (5 — CT, MR, brain MR with fine-tuning), segmentation & analysis (4 — chest X-ray reasoning, CT segmentation with fine-tuning).
+### Major New Non-Physical-AI Families
 
-### Holoscan (6) + Sensor Bridge (4) — Streaming sensor processing
-
-Holoscan: Install via conda/container/debian/source/wheel, setup.
-Sensor Bridge: App development, flash, setup, test.
-
-### Other Families
-
-- **cuOpt (12)**: Routing optimization, numerical optimization APIs
-- **NeMo-RL (5)**: RL training launch, auto-research, documentation
-- **Megatron-Core (5)**: Issue creation, linting, SLURM, PR splitting, testing
-- **NeMo AutoModel (4)**: Distributed training, launcher config, model onboarding, recipes
-- **Dynamo (4)**: Interconnect check, recipe runner, router, troubleshooting
-- **Earth2Studio (4)**: Weather/climate forecasting
-- **Digital Health (4)**: Clinical ASR (build, eval, finetune, setup)
-- **cuPyNumeric (4)**: GPU-accelerated NumPy
-- **TileGym (7)**: GPU kernel optimization
-- **Nemotron (3)**: Model customization, policy generation, retrieval
-- **RAG Blueprint (3)**: RAG deployment, eval, performance
-- **DeepStream (2)**: Development, vision model import
-- **AIQ (2)**: Deploy, research
+- **DOCA (53)**: BlueField DPU / ConnectX SDK — the largest new family
+- **BioNeMo (37 + 3 BioIR)**: drug discovery NIMs, open models (CodonFM, KerMT, Complexa), genomics
+- **NeMo MBridge (20)** + **NeMo Relay (10)** + **NeMo Fabric (2)**: training optimization; Relay is a new runtime for instrumenting/controlling AI agents across harnesses
+- **FastGen (11)**: diffusion distillation/inference framework (NVlabs)
+- **CompileIQ (7)**: compiler autotuning for CUDA C++/Triton/Helion
+- **DOCA-adjacent infrastructure**: NVSHMEM (9), NIXL (1), CUDA-Q (2), PVA (6), Nsight (2), Triton IS (2)
+- **Run:ai (5)**: cluster/workload health and quota diagnostics via MCP
+- **NVIDIA FLARE (9)**: federated learning, including Auto-FL
+- **ETHOS.md (3)**, **Auto Ontology (3)**, **skill-card-generator**: skill/agent governance tooling
+- **Consumer/desktop MCP wrappers**: G-Assist, NVIDIA App, NVIDIA Broadcast, RTX Remix
 
 ## Composition Patterns
 
 ### 1. Orchestrator → Atomic Skills
 
-`physical-ai-defect-image-generation` coordinates:
-
-- Infrastructure setup (references `physical-ai-infrastructure-setup-and-resilient-scaling`)
-- Data generation workflows (Day 0 / Day 1 flows)
-- Monitoring and troubleshooting
+`physical-ai-defect-image-generation` and now `cdf-defect-image-generation` coordinate infrastructure setup, data generation workflows, monitoring, and troubleshooting.
 
 ### 2. Skill Families with Shared Infrastructure
 
-TAO skills share:
-
-- Common platform skills (`tao-run-on-kubernetes`, `tao-run-on-slurm`, etc.)
-- Common setup (`tao-setup-nvidia-gpu-host`)
-- Workflow launcher (`tao-launch-workflow`)
+TAO skills share platform skills (`tao-run-on-kubernetes`, `tao-run-on-slurm`, `tao-setup`); CDF skills share `cdf-orchestration-preflight`/`-setup`.
 
 ### 3. Escalation Chains
 
-Simple API skills → Developer skills for deeper work.
-Example: `cuopt-routing-api-python` → `cuopt-developer`
+Simple API skills → developer skills for deeper work (e.g., `cuopt-routing-api-python` → `cuopt-developer`).
 
 ### 4. Cross-Product Composition
 
-A complete Physical AI workflow composes across families:
+A complete Physical AI workflow composes across families: Omniverse/CDF for simulation and scene setup, TAO for model training, DeepStream for inference pipelines, Jetson for edge deployment, VSS for video analytics.
 
-- **Omniverse** skills for simulation/scene setup
-- **TAO** skills for model training
-- **DeepStream** skills for inference pipeline
-- **Jetson** skills for edge deployment
-- **VSS** skills for video analytics
+### 5. Skill-to-Skill Dependency Resolution (new)
 
-## Workflow Mapping (Initial)
+The Isaac skills introduce a formal dependency model: a parent skill resolves pinned upstream skill checkouts at runtime (`scripts/doctor.py dependencies`), records them in a manifest plus `upstream-versions.lock.json`, and delegates through adapter contracts instead of vendoring. `isaac-cable-insertion-policy-deployment` requires its training sibling installed alongside it.
+
+### 6. Safety and Authorization Gates (new)
+
+Skills that can affect physical or persistent state embed explicit operator-approval gates: `isaac-humanoid-cloud-control` requires named approval for every virtual gantry release and mission submission; CDF setup skills require approval before any Helm install or secret-touching mutation. Unauthenticated demo endpoints must stay on trusted networks.
+
+## Workflow Mapping (Updated)
 
 ### Industrial Inspection / Defect Detection
 
+Two parallel paths now exist:
+
+```text
+OSMO path (June):     physical-ai-defect-image-generation → tao-mine-aoi-images →
+                      tao-run-deft-aoi → tao-run-inference-service → Jetson
+
+CDF path (new):       cdf-orchestration-preflight → cdf-orchestration-setup (Airflow/Helm) →
+                      cdf-defect-image-generation (DAG on K8s) or cdf-simulation
+                      (board USD → CDFJob/JobOrder payload) → tao-run-deft-od-aoi →
+                      deepstream-sop / DeepStream Inference Builder → Jetson
 ```
-[Data] physical-ai-defect-image-generation (Cosmos AnomalyGen)
-  → tao-mine-aoi-images (curate real defect samples)
-  → tao-generate-image-grounding (annotate)
-  → tao-run-deft-aoi (train defect detector)
-  → tao-train-optical-inspection (specialized training)
-  → tao-run-inference-service (deploy)
-  → Jetson deployment skills (edge)
-```
+
+Day 2 operations: FOX Blueprint factory manager agent coordinates inspection, RCA (Kumo Anomaly), and fleet agents.
 
 ### Video Analytics
 
-```
-[Ingest] deepstream-import-vision-model (import model into DeepStream)
-  → deepstream-dev (build pipeline)
-  → vss-deploy-detection-tracking-2d (deploy tracking)
-  → vss-setup-video-analytics-api (API setup)
-  → vss-setup-behavior-analytics (behavior rules)
-  → vss-manage-alerts (alerting)
-  → vss-search-archive / vss-ask-video (query)
+```text
+[Build]  vss-build-vision-ai (stock profile or delta overlay; warehouse industry profile)
+         → optionally scaffold custom perception: rtvi-cv-scaffold-vss-service (mdx-raw Kafka)
+[Operate] vss-search-archive / vss-ask-video / vss-summarize-video /
+         vss-generate-video-report / vss-query-analytics (via vss CLI)
+[Train]  deepstream-eval-and-finetune + TAO skills → rtvi-cv-customize-model to swap detectors
 ```
 
 ### Robotics / Sim-to-Real
 
-```
-[Scene] omniverse-cad-to-simready (prepare USD assets)
-  → omniverse-realtime-viewer (validate scene)
-  → physical-ai-video-data-augmentation (augment training data)
-  → physical-ai-neural-reconstruction (reconstruct scenes)
-  → [Training via NeMo/TAO]
-  → [Deploy via Jetson]
+```text
+[Scene]  omniverse-cad-to-simready → omniverse-content-services (USD content access)
+[Engine] physical-ai-physics-selection (Newton-first; ovnewton for shared-stage Omniverse)
+[Train]  isaac-cable-insertion-policy-training (Isaac Lab RL)
+[Deploy] isaac-cable-insertion-policy-deployment (LEAPP → Isaac ROS Deploy + Isaac Sim 6.0)
+[Demo]   isaac-humanoid-cloud-control / isaac-mission-control-showcase (fleet orchestration)
 ```
 
 ### Edge Deployment
 
-```
-[Prepare] jetson-download-bsp → jetson-init-image
-  → jetson-customize-* (camera, clocks, PCIe, etc.)
-  → jetson-build-source → jetson-flash-image
-  → jetson-validate-image → jetson-promote-image
-  → jetson-llm-serve / jetson-inference-mem-tune (runtime)
-  → jetson-diagnostic (monitoring)
+```text
+jetson-download-bsp → jetson-init-image → jetson-customize-* → jetson-build-source
+  → jetson-flash-image → jetson-validate-image → jetson-promote-image
+  → jetson-llm-serve / jetson-video-* (runtime) → jetson-diagnostic (monitoring)
 ```
 
 ## Key Observations for Red Hat Platform
 
-### 1. Skills as First-Class Platform Capability
+### 1. Skills as First-Class Platform Capability — Now at Scale
 
-NVIDIA treats agentic skills as shipping features — signed, evaluated, cataloged. This validates the user's instinct that agentic tools/skills are a platform differentiator.
+470 signed, evaluated skills across 68 products in ~6 months of growth validates the thesis that agentic skills are a shipping product surface. The catalog mechanics (product repos as source of truth, daily sync, CLI distribution, update/merge handling) are a working reference for skill lifecycle management.
 
-### 2. The "Thin Physical AI" Problem
+### 2. The "Thin Physical AI" Problem Persists — But Is Closing
 
-Only 7 skills carry the "Physical AI" label. The actual Physical AI workflow requires composing across 5+ product families. This suggests the workflow orchestration layer is where platform value concentrates — not in individual components.
+Full workflows still compose across 5+ product families. The orchestration layer remains where platform value concentrates. The June gaps (robotics training, simulation orchestration, physics selection) are now partially filled, but each new skill deepens NVIDIA-stack coupling (Isaac, Cosmos, OSMO/Airflow+NGC).
 
-### 3. Vendor-Agnostic Abstraction Opportunities
+### 3. Vendor-Agnostic Abstraction Opportunities (updated)
 
-Many TAO skills map to capabilities available in open-source alternatives:
-
-- TAO training → PyTorch + HuggingFace Trainer
-- DeepStream → GStreamer + custom plugins
+- TAO training → PyTorch + HuggingFace Trainer (DINOv3, RT-DETR etc. are open architectures)
+- DeepStream → **now genuinely open**: DeepStream 9.2 sources are Apache-2.0 in a public monorepo (see [DeepStream repo](https://github.com/NVIDIA/DeepStream)); a GStreamer-based Red Hat stack can build on the open plugins directly
 - Omniverse USD → OpenUSD ecosystem
-- Jetson BSP → RHEL for Edge / Fedora IoT
-- NeMo → vLLM + HuggingFace
+- Jetson BSP → RHEL for Edge / MicroShift
+- OSMO → CDF's Airflow-on-Kubernetes choice validates standard orchestrators for this class of workflow; the OSMO-specific value (content-addressed datasets, platform-aware GPU routing) is what remains differentiated
 
-The skill abstraction layer could wrap these with the same interface.
+### 4. Remaining Gaps in NVIDIA's Skills Catalog
 
-### 4. Missing Pieces in NVIDIA's Skills Catalog
-
-Notable gaps (may exist outside the skills repo):
-
-- No Metropolis/DeepStream pipeline orchestration skill
-- No Cosmos world model training/fine-tuning skill
-- No GR00T / Isaac Lab robotics training skill
-- No digital twin / Omniverse simulation orchestration skill
-- Limited RLHF / preference learning skills
-
-These gaps suggest either these workflows aren't yet productized as skills, or they live in other repos.
+- No GR00T/VLA foundation-model fine-tuning skill (synthetic manipulation motion generation exists only as a blueprint)
+- No Cosmos world-model training/fine-tuning skill (Cosmos3-Nano is consumed, not trained)
+- No digital-twin/Mega-style fleet-simulation orchestration skill (Mission Control showcase is a demo, not a workflow)
+- RLHF/preference-learning skills remain thin (NeMo-RL is LLM-focused)
 
 ## Next Steps
 
-1. **Deep-dive the Physical AI skills** — Read SKILL.md for each of the 7 core Physical AI skills to understand workflow stages
-2. **Map TAO training skills to use cases** — Which vision models serve which Physical AI use cases?
-3. **Analyze VSS + DeepStream** — Understand the video analytics pipeline in detail
-4. **Research NVIDIA use-case pages** — Use-case-down analysis to complement this component-up view
-5. **Identify cross-cutting patterns** — Data ingestion, training, eval, deployment stages shared across workflows
+1. ~~Deep-dive the Physical AI skills~~ — done (see [nvidia-skills-deepread.md](nvidia-skills-deepread.md)); refresh covers CDF, Isaac policy training/deployment, VSS 3.3.0, DeepStream agentic skills
+2. Track CDF evolution — Airflow DAG authoring (`cdf-orchestration-write-dag`) is the new workflow-definition surface
+3. Assess DeepStream 9.2 open-source monorepo impact on the GStreamer partner strategy
+4. Monitor the FOX Blueprint early-access program for a public repo
+5. Evaluate Newton/ovnewton as the open physics-engine baseline for robotics simulation
